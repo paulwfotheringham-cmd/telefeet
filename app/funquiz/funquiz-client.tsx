@@ -746,6 +746,17 @@ export function FunQuizClient() {
         ) : null}
 
         {boardStep === "board" ? (
+          <div className="mx-auto w-full max-w-xl">
+            <JoinByCode
+              code={joinCode}
+              busy={busy}
+              onChange={setJoinCode}
+              onJoin={() => void joinRoom()}
+            />
+          </div>
+        ) : null}
+
+        {boardStep === "board" ? (
           <div className="space-y-10">
             <section>
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-amber-200/90">Quiz</p>

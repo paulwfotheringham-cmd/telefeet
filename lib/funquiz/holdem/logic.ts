@@ -75,6 +75,51 @@ export function ensureHoldemAiOpponents(room: QuizRoom): QuizRoom {
   return next;
 }
 
+function retargetSeat<K>(record: Record<string, K>, from: string, to: string): Record<string, K> {
+  if (!(from in record)) return record;
+  const { [from]: value, ...rest } = record;
+  return { ...rest, [to]: value };
+}
+
+/** A friend can take over an AI seat after the hand has already started. */
+export function addLateHoldemPlayer(
+  room: QuizRoom,
+  playerId: string,
+  playerName: string,
+): QuizRoom {
+  if (!isHoldemRoom(room) || !room.holdem) {
+    throw new Error("Game already started");
+  }
+  const humans = room.players.filter((player) => !isHoldemAiId(player.id));
+  if (humans.length >= 2) {
+    throw new Error("Room is full");
+  }
+  const bots = room.players.filter((player) => isHoldemAiId(player.id));
+  if (bots.length === 0) {
+    throw new Error("Room is full");
+  }
+  const bot = bots.find((player) => player.id !== room.holdem?.actionOn) ?? bots[0]!;
+  const name = playerName.trim().slice(0, 24) || "Player";
+  const players = room.players.map((player) =>
+    player.id === bot.id ? { ...player, id: playerId, name, score: 0, answer: null } : player,
+  );
+  const h = room.holdem;
+  const holdem: HoldemState = {
+    ...h,
+    holeCards: retargetSeat(h.holeCards, bot.id, playerId),
+    stacks: {
+      ...retargetSeat(h.stacks, bot.id, playerId),
+      [playerId]: h.stacks[bot.id] ?? HOLDEM_STARTING_STACK,
+    },
+    streetBets: retargetSeat(h.streetBets, bot.id, playerId),
+    folded: retargetSeat(h.folded, bot.id, playerId),
+    allIn: retargetSeat(h.allIn, bot.id, playerId),
+    actedThisStreet: retargetSeat(h.actedThisStreet, bot.id, playerId),
+    lastWinnerId: h.lastWinnerId === bot.id ? playerId : h.lastWinnerId,
+  };
+  return { ...room, players, holdem, updatedAt: Date.now() };
+}
+
 function seatIds(room: QuizRoom): string[] {
   if (room.players.length < 2) throw new Error("Need at least two players");
   return room.players.map((player) => player.id);

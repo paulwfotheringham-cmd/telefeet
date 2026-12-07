@@ -31,6 +31,7 @@ import { toBlockbustersClientState } from "./blockbusters/client-state";
 import { toHoldemClientState } from "./holdem/client-state";
 import { toMillionaireClientState } from "./millionaire/client-state";
 import {
+  addLateHoldemPlayer,
   dealNewHand,
   holdemTickRoom,
   initHoldemOnCreate,
@@ -174,6 +175,9 @@ export function createRoom(
 
 export function addPlayer(room: QuizRoom, playerId: string, playerName: string): QuizRoom {
   if (room.phase !== "lobby") {
+    if (isHoldemRoom(room)) {
+      return addLateHoldemPlayer(room, playerId, playerName);
+    }
     throw new Error("Game already started");
   }
   if (room.players.some((p) => p.id === playerId)) {
