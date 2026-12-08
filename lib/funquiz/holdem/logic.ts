@@ -47,13 +47,21 @@ export function isHoldemRoom(room: QuizRoom): boolean {
 export function ensureHoldemAiOpponents(room: QuizRoom): QuizRoom {
   if (!isHoldemRoom(room)) return room;
   const humans = room.players.filter((player) => !isHoldemAiId(player.id));
-  if (humans.length !== 1) return room;
+  if (humans.length < 1 || humans.length > 2) return room;
   const existingAi = room.players.filter((player) => isHoldemAiId(player.id));
-  if (existingAi.length >= HOLDEM_AI_COUNT) return room;
+  const targetAiCount = HOLDEM_AI_COUNT + 1 - humans.length;
+  if (existingAi.length >= targetAiCount) return room;
+  const existingIds = new Set(room.players.map((player) => player.id));
   const bots: QuizPlayer[] = [];
-  for (let index = existingAi.length; index < HOLDEM_AI_COUNT; index++) {
+  for (
+    let index = 0;
+    index < HOLDEM_AI_COUNT && existingAi.length + bots.length < targetAiCount;
+    index++
+  ) {
+    const id = `ai-holdem-${index + 1}`;
+    if (existingIds.has(id)) continue;
     bots.push({
-      id: `ai-holdem-${index + 1}`,
+      id,
       name: HOLDEM_AI_NAMES[index] ?? `AI ${index + 1}`,
       score: 0,
       answer: null,

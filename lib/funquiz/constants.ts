@@ -1,6 +1,6 @@
 /** Max humans joining a standard Fun Quiz / heads-up room. */
 export const MAX_PLAYERS = 2;
-/** Absolute player rows persisted per room (Hold'em single seats 1 human + 4 AI). */
+/** Absolute player rows persisted per room (a five-seat Hold'em table). */
 export const MAX_SEATED_PLAYERS = 5;
 export const ROOM_CODE_LENGTH = 6;
 export const REVEAL_MS = 4500;

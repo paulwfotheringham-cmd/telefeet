@@ -24,7 +24,10 @@ assert.ok(compareScores(bestHandScore([0, 1, 2, 3, 4]), bestHandScore([8, 9, 10,
   assert.ok(room.holdem);
   assert.equal(room.holdem.street, "preflop");
   assert.ok(room.holdem.actionOn);
-  assert.equal(room.players.length, 2);
+  assert.equal(room.players.length, 5);
+  assert.equal(room.players.filter((player) => !isHoldemAiId(player.id)).length, 2);
+  assert.equal(room.players.filter((player) => isHoldemAiId(player.id)).length, 3);
+  assert.equal(Object.keys(room.holdem.holeCards).length, 5);
 
   const actor = room.holdem.actionOn!;
   room = holdemApplyAction(room, actor, "call");
@@ -40,7 +43,8 @@ assert.ok(compareScores(bestHandScore([0, 1, 2, 3, 4]), bestHandScore([8, 9, 10,
     QUIZ_CATEGORY_GENERAL_KNOWLEDGE,
     QUIZ_DIFFICULTY_INTERMEDIATE,
   );
-  solo = startGame(solo, "host");
+  assert.throws(() => startGame(solo, "host"), /second human player/);
+  solo = startGame(solo, "host", { allowSoloHoldem: true });
   assert.equal(solo.players.length, 5);
   assert.equal(solo.players.filter((player) => isHoldemAiId(player.id)).length, 4);
   assert.ok(solo.holdem);
@@ -64,7 +68,7 @@ assert.ok(compareScores(bestHandScore([0, 1, 2, 3, 4]), bestHandScore([8, 9, 10,
     QUIZ_CATEGORY_GENERAL_KNOWLEDGE,
     QUIZ_DIFFICULTY_INTERMEDIATE,
   );
-  room = startGame(room, "host");
+  room = startGame(room, "host", { allowSoloHoldem: true });
   const first = room.holdem!.holeCards.host!.map(formatCard).join(" ");
   room = { ...room, holdem: { ...room.holdem!, street: "hand_over" as const } };
   room = dealNewHand(room);

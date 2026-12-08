@@ -214,15 +214,21 @@ const INSTANT_GAME_MODES: Record<string, GameMode> = {
 };
 
 function JoinByCode({
+  name,
   code,
   busy,
+  onNameChange,
   onChange,
   onJoin,
+  showNameField = true,
 }: {
+  name: string;
   code: string;
   busy: boolean;
+  onNameChange: (value: string) => void;
   onChange: (value: string) => void;
   onJoin: () => void;
+  showNameField?: boolean;
 }) {
   return (
     <div className="mx-auto mt-10 w-full max-w-xl pb-6">
@@ -231,6 +237,9 @@ function JoinByCode({
         or join with a code
         <span className="h-px flex-1 bg-white/10" />
       </div>
+      {showNameField ? (
+        <PlayerNameInput name={name} onChange={onNameChange} />
+      ) : null}
       <label className="mt-4 block text-sm font-medium text-slate-200">
         Room code
         <input
@@ -264,6 +273,28 @@ function JoinByCode({
         Join room
       </button>
     </div>
+  );
+}
+
+function PlayerNameInput({
+  name,
+  onChange,
+}: {
+  name: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="mt-4 block text-sm font-medium text-slate-200">
+      Your name
+      <input
+        className="mt-2 w-full rounded-2xl border border-white/10 bg-black/40 px-4 py-3 text-center text-lg text-white outline-none focus:ring-2 focus:ring-amber-200/70"
+        value={name}
+        onChange={(event) => onChange(event.target.value.slice(0, 24))}
+        placeholder="Enter your name"
+        maxLength={24}
+        autoComplete="nickname"
+      />
+    </label>
   );
 }
 
@@ -391,11 +422,16 @@ export function FunQuizClient() {
     const difficulty = choice ? (choice.difficulty ?? QUIZ_DIFFICULTY_INTERMEDIATE) : selectedDifficulty;
     const category = choice ? (choice.category ?? QUIZ_CATEGORY_GENERAL_KNOWLEDGE) : selectedCategory;
     setError(null);
-    const playerName = (account?.name || name).trim() || "Player";
+    const enteredName = (name.trim() || account?.name.trim() || "").slice(0, 24);
     if (!mode) {
       setError("Select a game mode before creating a room.");
       return;
     }
+    if (mode === GAME_MODE_TEXAS_HOLDEM && !enteredName) {
+      setError("Enter your name before creating the poker room.");
+      return;
+    }
+    const playerName = enteredName || "Player";
     const isStandalone = isStandaloneGameMode(mode);
     if (!isStandalone && !difficulty) {
       setError("Select a difficulty before creating a room.");
@@ -438,8 +474,12 @@ export function FunQuizClient() {
 
   const joinRoom = async () => {
     setError(null);
-    const playerName = (account?.name || name).trim() || "Player";
+    const playerName = (name.trim() || account?.name.trim() || "").slice(0, 24);
     const normalizedJoin = normalizeRoomCode(joinCode);
+    if (!playerName) {
+      setError("Enter your name before joining the room.");
+      return;
+    }
     if (!normalizedJoin) {
       setError("Enter a room code.");
       return;
@@ -748,8 +788,10 @@ export function FunQuizClient() {
         {boardStep === "board" ? (
           <div className="mx-auto w-full max-w-xl">
             <JoinByCode
+              name={name || account?.name || ""}
               code={joinCode}
               busy={busy}
+              onNameChange={setName}
               onChange={setJoinCode}
               onJoin={() => void joinRoom()}
             />
@@ -849,9 +891,17 @@ export function FunQuizClient() {
                   ? "How many questions?"
                   : "Choose how to play"}
             </h2>
+            {boardStep === "play" && instantMode === GAME_MODE_TEXAS_HOLDEM ? (
+              <PlayerNameInput name={name || account?.name || ""} onChange={setName} />
+            ) : null}
             <div
               className={`mt-6 grid gap-4 ${
-                boardStep === "difficulty" ? "" : boardStep === "length" ? "sm:grid-cols-2" : "sm:grid-cols-3"
+                boardStep === "difficulty"
+                  ? ""
+                  : boardStep === "length" ||
+                      (boardStep === "play" && instantMode === GAME_MODE_TEXAS_HOLDEM)
+                    ? "sm:grid-cols-2"
+                    : "sm:grid-cols-3"
               }`}
             >
               {boardStep === "difficulty"
@@ -970,7 +1020,7 @@ export function FunQuizClient() {
                     title="Single player"
                     detail={
                       instantMode === GAME_MODE_TEXAS_HOLDEM
-                        ? "Straight to a five-handed table vs four AI players."
+                        ? "Start right away at a five-handed table against four AI players."
                         : "Open a table. A second player still joins before it starts."
                     }
                     disabled={busy}
@@ -981,32 +1031,43 @@ export function FunQuizClient() {
                       })
                     }
                   />
-                  <WideChoice
-                    image={instantCover}
-                    title="Play together"
-                    detail={
-                      instantMode === GAME_MODE_TEXAS_HOLDEM
-                        ? "Share a code and wait for a friend, then start heads-up."
-                        : "Share one table."
-                    }
-                    disabled={busy}
-                    onClick={() => void createRoom({ mode: instantMode })}
-                  />
-                  <WideChoice
-                    image={instantCover}
-                    title="Play separate"
-                    detail="Each of you plays your own hand."
-                    disabled={busy}
-                    onClick={() => void createRoom({ mode: instantMode })}
-                  />
+                  {instantMode === GAME_MODE_TEXAS_HOLDEM ? (
+                    <WideChoice
+                      image={instantCover}
+                      title="Play separate"
+                      detail="Create a room, share the code, then play your own seat with your friend and three AI opponents."
+                      disabled={busy}
+                      onClick={() => void createRoom({ mode: instantMode })}
+                    />
+                  ) : (
+                    <>
+                      <WideChoice
+                        image={instantCover}
+                        title="Play together"
+                        detail="Share one table."
+                        disabled={busy}
+                        onClick={() => void createRoom({ mode: instantMode })}
+                      />
+                      <WideChoice
+                        image={instantCover}
+                        title="Play separate"
+                        detail="Each of you plays your own hand."
+                        disabled={busy}
+                        onClick={() => void createRoom({ mode: instantMode })}
+                      />
+                    </>
+                  )}
                 </>
               ) : null}
             </div>
             <JoinByCode
+              name={name || account?.name || ""}
               code={joinCode}
               busy={busy}
+              onNameChange={setName}
               onChange={setJoinCode}
               onJoin={() => void joinRoom()}
+              showNameField={instantMode !== GAME_MODE_TEXAS_HOLDEM}
             />
           </div>
         )}
@@ -1031,12 +1092,15 @@ export function FunQuizClient() {
   const { phase, question, players, you, gameMode } = roomState;
   const opponent = players.find((p) => p.id !== playerId);
   const bothIn = players.length >= 2;
+  const holdemHumanCount = players.filter(
+    (player) => !player.id.startsWith("ai-holdem-"),
+  ).length;
   const canStartGame =
-    gameMode === GAME_MODE_SHARED_MILLIONAIRE ||
-    gameMode === GAME_MODE_SINGLE ||
     gameMode === GAME_MODE_TEXAS_HOLDEM
-      ? players.length >= 1
-      : bothIn;
+      ? holdemHumanCount >= 2
+      : gameMode === GAME_MODE_SHARED_MILLIONAIRE || gameMode === GAME_MODE_SINGLE
+        ? players.length >= 1
+        : bothIn;
   const isMillionaire = isMillionaireGameMode(gameMode);
   const isHoldem = isHoldemGameMode(gameMode);
   const isCatchphrase = isCatchphraseGameMode(gameMode);
@@ -1172,7 +1236,7 @@ export function FunQuizClient() {
             <p className="mt-2 text-sm text-slate-300">
               {isCatchphrase
                 ? "Picture clues reveal square by square — buzz in and guess the hidden phrase (+2 per correct answer)."
-                : "Poker with blinds and a rotating dealer. Start alone for you plus four AI opponents, or wait for a friend for heads-up."}
+                : "Poker with blinds and a rotating dealer. Share this room code; after a second player joins, three AI opponents fill the table."}
             </p>
           ) : isBlockbusters ? (
             <>
@@ -1213,9 +1277,11 @@ export function FunQuizClient() {
               </li>
             ))}
             {!canStartGame ? (
-              <li className="text-slate-500">Waiting for player 2…</li>
-            ) : isHoldem && players.length === 1 ? (
-              <li className="text-slate-500">Four AI players will join when you start (five-handed).</li>
+              <li className="text-slate-500">
+                {isHoldem ? "Waiting for a second human player…" : "Waiting for player 2…"}
+              </li>
+            ) : isHoldem ? (
+              <li className="text-slate-500">Three AI opponents will join when the host starts.</li>
             ) : null}
           </ul>
           {isHost ? (

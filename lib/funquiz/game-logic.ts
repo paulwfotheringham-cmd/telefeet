@@ -34,6 +34,7 @@ import {
   addLateHoldemPlayer,
   dealNewHand,
   holdemTickRoom,
+  isHoldemAiId,
   initHoldemOnCreate,
   isHoldemRoom,
   startHoldemGame,
@@ -225,7 +226,11 @@ function hasLogForTogetherQuestion(room: QuizRoom, questionIndex: number): boole
   );
 }
 
-export function startGame(room: QuizRoom, playerId: string): QuizRoom {
+export function startGame(
+  room: QuizRoom,
+  playerId: string,
+  options: { allowSoloHoldem?: boolean } = {},
+): QuizRoom {
   if (playerId !== room.hostId) {
     throw new Error("Only the host can start");
   }
@@ -234,7 +239,10 @@ export function startGame(room: QuizRoom, playerId: string): QuizRoom {
   }
 
   if (room.gameMode === GAME_MODE_TEXAS_HOLDEM) {
-    // Lone host gets four AI seats (five-handed); two humans stay heads-up.
+    const humanCount = room.players.filter((player) => !isHoldemAiId(player.id)).length;
+    if (humanCount < 2 && !options.allowSoloHoldem) {
+      throw new Error("Wait for a second human player, or choose Single player to play against AI.");
+    }
     return startHoldemGame(initHoldemOnCreate(room));
   }
 

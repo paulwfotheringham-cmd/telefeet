@@ -92,7 +92,7 @@ export async function POST(request: Request) {
     );
     // Solo Hold'em: seat AI and deal the first hand in the same create call.
     if (body.autoStart === true && gameMode === GAME_MODE_TEXAS_HOLDEM) {
-      room = startGame(room, playerId);
+      room = startGame(room, playerId, { allowSoloHoldem: true });
     }
     await persistNewRoom(room);
     return NextResponse.json({ state: toClientState(room, playerId) });

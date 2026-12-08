@@ -80,9 +80,13 @@ function PlayingCard({
   );
 }
 
-function rosterDisplayName(isYou: boolean, aiNumber: number | null): string {
-  if (isYou) return "Player one";
-  return `AI player ${aiNumber ?? 1}`;
+function rosterDisplayName(
+  seat: HoldemSeatView,
+  isYou: boolean,
+  aiNumber: number | null,
+): string {
+  if (seat.isAi) return `AI player ${aiNumber ?? 1}`;
+  return isYou ? `${seat.name} (you)` : seat.name;
 }
 
 function seatStatus(seat: HoldemSeatView, street: string, isYou: boolean): string {
@@ -338,8 +342,8 @@ export function HoldemStage({
               return seats.map((seat) => {
               const isYou = seat.playerId === playerId;
               const status = seatStatus(seat, hv.street, isYou);
-              if (!isYou) aiNumber += 1;
-              const label = rosterDisplayName(isYou, isYou ? null : aiNumber);
+              if (seat.isAi) aiNumber += 1;
+              const label = rosterDisplayName(seat, isYou, seat.isAi ? aiNumber : null);
               return (
                 <li
                   key={seat.playerId}

@@ -70,6 +70,58 @@ test("two browsers see both players and host can start play together", async ({ 
   }
 });
 
+test("Texas Hold'em Play separate seats two humans with three AI opponents", async ({ browser }) => {
+  test.setTimeout(90_000);
+  test.skip(!(await healthReady()), "Supabase FunQuiz storage not configured (see /api/funquiz/health)");
+
+  const hostContext = await browser.newContext();
+  const guestContext = await browser.newContext();
+  const host = await hostContext.newPage();
+  const guest = await guestContext.newPage();
+
+  try {
+    await host.goto(`${BASE_URL}/funquiz`);
+    await guest.goto(`${BASE_URL}/funquiz`);
+
+    await host.getByPlaceholder("Enter your name").fill("HostPoker");
+    await host.getByRole("button", { name: "Texas Hold-em" }).click();
+    await expect(host.getByText("Choose how to play")).toBeVisible();
+    await expect(host.getByRole("button", { name: /Play together/ })).toHaveCount(0);
+    await host.getByPlaceholder("Enter your name").fill("HostPoker");
+    await host.getByRole("button", { name: /Play separate/ }).click();
+
+    await expect(host.getByText("Waiting room")).toBeVisible({ timeout: 15_000 });
+    const startButton = host.getByRole("button", { name: /Start Texas Hold'em/i });
+    await expect(startButton).toBeDisabled();
+    const spacedCode = await host.locator("span.font-mono.text-3xl").textContent();
+    if (!spacedCode) throw new Error("Host room code was not rendered.");
+    const code = spacedCode.replace(/\s+/g, "");
+    assertRoomCode(code);
+
+    await guest.getByPlaceholder("Enter your name").fill("GuestPoker");
+    await guest.getByPlaceholder("ABC123").fill(code);
+    await guest.getByRole("button", { name: "Join room" }).click();
+    await expect(guest.getByText("Waiting room")).toBeVisible({ timeout: 15_000 });
+    await expect(host.locator("section ul").getByText("GuestPoker", { exact: true })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(startButton).toBeEnabled({ timeout: 15_000 });
+
+    await startButton.click();
+    for (const page of [host, guest]) {
+      await expect(page.getByText("AI player 1", { exact: true })).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByText("AI player 3", { exact: true })).toBeVisible({ timeout: 20_000 });
+    }
+    await expect(host.getByText("HostPoker (you)")).toBeVisible();
+    await expect(host.getByText("GuestPoker", { exact: true })).toBeVisible();
+    await expect(guest.getByText("HostPoker", { exact: true })).toBeVisible();
+    await expect(guest.getByText("GuestPoker (you)")).toBeVisible();
+  } finally {
+    await hostContext.close();
+    await guestContext.close();
+  }
+});
+
 function assertRoomCode(code: string | null) {
   if (!code || !/^[A-Z0-9]{6}$/.test(code.trim())) {
     throw new Error(`Expected 6-char room code, got ${code ?? "null"}`);
