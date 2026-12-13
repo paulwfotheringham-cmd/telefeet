@@ -260,7 +260,6 @@ export function createShapeJudge(options: ShapeJudgeOptions) {
     ];
 
     let best = 0;
-    let bestScale = 1;
     for (const factor of scales) {
       const freeX = (templateWidth / inkWidth) * factor;
       const freeY = (templateHeight / inkHeight) * factor;
@@ -302,17 +301,14 @@ export function createShapeJudge(options: ShapeJudgeOptions) {
         const recall = recallSum / template.points.length;
         if (precision + recall === 0) continue;
         const f1 = (2 * precision * recall) / (precision + recall);
-        if (f1 > best) {
-          best = f1;
-          bestScale = scaleX;
-        }
+        if (f1 > best) best = f1;
       }
     }
 
     // Scribbles cover the whole frame: their total line length is far longer
-    // than any real drawing of the picture. Use the stroke centre lines so
-    // thick pens do not change the result.
-    const pathPixels = strokePathLength(strokes) * ((width - 1) / 1000) * bestScale;
+    // than any real drawing of the picture. Compare the pen centre line with
+    // the reference outline so the thickness of the pen does not matter.
+    const pathPixels = strokePathLength(strokes) * ((width - 1) / 1000);
     const expected = Math.max(12, template.points.length);
     const ratio = pathPixels / expected;
     const lengthPenalty = Math.min(1, 2.8 / Math.max(0.001, ratio));
