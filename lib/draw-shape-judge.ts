@@ -124,7 +124,7 @@ export function createShapeJudge(options: ShapeJudgeOptions) {
     titles,
     maskKind = "line",
     tolerance = 2.6,
-    minScore = 0.35,
+    minScore = 0.3,
     tieMargin = 0.02,
     lockAspect = false,
   } = options;
@@ -219,9 +219,8 @@ export function createShapeJudge(options: ShapeJudgeOptions) {
     return grid;
   }
 
-  function scoreDrawing(title: string, strokes: JudgeStroke[]): number {
-    const id = titles.get(title);
-    const template = id ? prepared.get(id) : undefined;
+  function evaluateId(id: string, strokes: JudgeStroke[]): number {
+    const template = prepared.get(id);
     if (!template || template.points.length === 0) return 0;
 
     const base = rasterize(strokes);
@@ -318,6 +317,11 @@ export function createShapeJudge(options: ShapeJudgeOptions) {
     const ratio = pathPixels / expected;
     const lengthPenalty = Math.min(1, 2.8 / Math.max(0.001, ratio));
     return Math.max(0, Math.min(1, best * lengthPenalty));
+  }
+
+  function scoreDrawing(title: string, strokes: JudgeStroke[]): number {
+    const id = titles.get(title);
+    return id ? evaluateId(id, strokes) : 0;
   }
 
   function compareDrawings(

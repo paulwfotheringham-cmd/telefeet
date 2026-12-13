@@ -135,10 +135,13 @@ async function main() {
   console.log("trace strokes:", trace.length, "points:", trace.reduce((sum, s) => sum + s.points.length / 2, 0));
   console.log("trace bytes:", JSON.stringify(trace).length);
 
+  const other = process.env.DRAW_OTHER;
+  const guestStrokes = other ? traceStrokes(other) : scribble();
+  console.log("guest draws:", other ?? "scribble", "strokes:", guestStrokes.length);
   await post(`/api/draw-the-animal/room/${code}/drawing`, { playerId: host, strokes: trace });
   const revealed = await post(`/api/draw-the-animal/room/${code}/drawing`, {
     playerId: guest,
-    strokes: scribble(),
+    strokes: guestStrokes,
   });
   const state = revealed.state;
   console.log("phase:", state.phase);
@@ -151,8 +154,11 @@ async function main() {
   if (!state.roundWinnerIds.includes(host) || state.roundWinnerIds.includes(guest)) {
     throw new Error("live judge picked the wrong drawing");
   }
-  if (hostScore < 0.5 || guestScore > 0.3) {
-    throw new Error(`live scores out of range: host=${hostScore} guest=${guestScore}`);
+  if (hostScore < 0.5 || hostScore - guestScore < 0.15) {
+    throw new Error(`live scores too close: host=${hostScore} guest=${guestScore}`);
+  }
+  if (!other && guestScore > 0.3) {
+    throw new Error(`scribble scored too high: guest=${guestScore}`);
   }
   console.log("LIVE DRAW JUDGE OK", code);
 }
