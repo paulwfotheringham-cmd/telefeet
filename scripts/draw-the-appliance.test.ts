@@ -56,5 +56,6 @@ assert.notEqual(after.organs[1], after.organs[0]);
 const traced = traceMask(masksFile.appliances, "fridge");
 assert.ok(scoreDrawing("Fridge", traced) > 0.5);
 assert.ok(scoreDrawing("Fridge", traced) > scoreDrawing("Fridge", scribble()) + 0.15);
+assert.ok(scoreDrawing("Fridge", scribble()) < 0.3);
 
 console.log("draw-the-appliance.test.ts OK");

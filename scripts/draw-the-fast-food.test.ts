@@ -56,5 +56,6 @@ assert.notEqual(after.organs[1], after.organs[0]);
 const traced = traceMask(masksFile.foods, "pizza");
 assert.ok(scoreDrawing("Pizza", traced) > 0.5);
 assert.ok(scoreDrawing("Pizza", traced) > scoreDrawing("Pizza", scribble()) + 0.15);
+assert.ok(scoreDrawing("Pizza", scribble()) < 0.3);
 
 console.log("draw-the-fast-food.test.ts OK");

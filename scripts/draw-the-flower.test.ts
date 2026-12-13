@@ -56,5 +56,6 @@ assert.notEqual(after.organs[1], after.organs[0]);
 const traced = traceMask(masksFile.flowers, "rose");
 assert.ok(scoreDrawing("Rose", traced) > 0.5);
 assert.ok(scoreDrawing("Rose", traced) > scoreDrawing("Rose", scribble()) + 0.15);
+assert.ok(scoreDrawing("Rose", scribble()) < 0.3);
 
 console.log("draw-the-flower.test.ts OK");

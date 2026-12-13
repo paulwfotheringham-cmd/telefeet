@@ -63,5 +63,6 @@ assert.throws(() => submitDrawing(after, "host", [], 9_000), /Draw something bef
 const traced = traceMask(masksFile.organs, "heart");
 assert.ok(scoreDrawing("Heart", traced) > 0.5);
 assert.ok(scoreDrawing("Heart", traced) > scoreDrawing("Heart", scribble()) + 0.15);
+assert.ok(scoreDrawing("Heart", scribble()) < 0.3);
 
 console.log("draw-the-organ.test.ts OK");

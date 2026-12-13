@@ -56,5 +56,6 @@ assert.notEqual(after.organs[1], after.organs[0]);
 const traced = traceMask(masksFile.features, "pyramid-peak");
 assert.ok(scoreDrawing("Pyramid peak", traced) > 0.5);
 assert.ok(scoreDrawing("Pyramid peak", traced) > scoreDrawing("Pyramid peak", scribble()) + 0.15);
+assert.ok(scoreDrawing("Pyramid peak", scribble()) < 0.3);
 
 console.log("draw-the-geography.test.ts OK");

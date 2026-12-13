@@ -56,5 +56,6 @@ assert.notEqual(after.organs[1], after.organs[0]);
 const traced = traceMask(masksFile.weapons, "tank");
 assert.ok(scoreDrawing("Tank", traced) > 0.5);
 assert.ok(scoreDrawing("Tank", traced) > scoreDrawing("Tank", scribble()) + 0.15);
+assert.ok(scoreDrawing("Tank", scribble()) < 0.3);
 
 console.log("draw-the-weapon.test.ts OK");

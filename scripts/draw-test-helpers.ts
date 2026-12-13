@@ -43,3 +43,11 @@ export function moveStrokes(strokes: Stroke[], dx: number, dy: number, scale = 1
     }),
   }));
 }
+
+/** Mirrors a drawing left-to-right, the way many players draw the same animal. */
+export function mirrorStrokes(strokes: Stroke[]): Stroke[] {
+  return strokes.map((stroke) => ({
+    ...stroke,
+    points: stroke.points.map((value, index) => (index % 2 === 0 ? 1000 - value : value)),
+  }));
+}

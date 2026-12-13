@@ -56,5 +56,6 @@ assert.notEqual(after.organs[1], after.organs[0]);
 const traced = traceMask(masksFile.landmarks, "eiffel");
 assert.ok(scoreDrawing("the Eiffel Tower", traced) > 0.5);
 assert.ok(scoreDrawing("the Eiffel Tower", traced) > scoreDrawing("the Eiffel Tower", scribble()) + 0.15);
+assert.ok(scoreDrawing("the Eiffel Tower", scribble()) < 0.3);
 
 console.log("draw-the-landmark.test.ts OK");

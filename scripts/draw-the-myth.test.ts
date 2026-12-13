@@ -56,5 +56,6 @@ assert.notEqual(after.organs[1], after.organs[0]);
 const traced = traceMask(masksFile.creatures, "dragon");
 assert.ok(scoreDrawing("Dragon", traced) > 0.5);
 assert.ok(scoreDrawing("Dragon", traced) > scoreDrawing("Dragon", scribble()) + 0.15);
+assert.ok(scoreDrawing("Dragon", scribble()) < 0.3);
 
 console.log("draw-the-myth.test.ts OK");

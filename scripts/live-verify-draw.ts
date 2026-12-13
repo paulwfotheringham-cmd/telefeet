@@ -1,5 +1,12 @@
 import { readFileSync } from "node:fs";
 import { ANIMALS } from "../lib/draw-the-animal/animals";
+import { ORGANS } from "../lib/draw-the-organ/organs";
+
+const GAME = process.env.GAME === "organ" ? "organ" : "animal";
+const CONFIG =
+  GAME === "organ"
+    ? { path: "/api/draw-the-organ/room", file: "lib/draw-the-organ/masks.json", key: "organs", items: ORGANS }
+    : { path: "/api/draw-the-animal/room", file: "lib/draw-the-animal/masks.json", key: "animals", items: ANIMALS };
 
 const base = "https://www.games311.com";
 const W = 120;
@@ -8,10 +15,8 @@ const H = 80;
 type Stroke = { color: string; size: number; points: number[] };
 
 function decode(id: string): Uint8Array {
-  const masks = JSON.parse(readFileSync("lib/draw-the-animal/masks.json", "utf8")) as {
-    animals: Record<string, string>;
-  };
-  const bytes = Buffer.from(masks.animals[id]!, "base64");
+  const masks = JSON.parse(readFileSync(CONFIG.file, "utf8")) as Record<string, Record<string, string>>;
+  const bytes = Buffer.from((masks[CONFIG.key] as Record<string, string>)[id]!, "base64");
   const bits = new Uint8Array(W * H);
   for (let index = 0; index < bits.length; index++) {
     bits[index] = (bytes[index >> 3]! >> (index & 7)) & 1;
@@ -120,16 +125,16 @@ async function post(path: string, body: unknown) {
 async function main() {
   const host = `live${Date.now().toString(36)}`;
   const guest = `guest${Date.now().toString(36)}`;
-  const created = await post("/api/draw-the-animal/room", {
+  const created = await post(`${CONFIG.path}`, {
     playerId: host,
     playerName: "Verifier",
     mode: "separate",
   });
   const code: string = created.state.code;
-  await post("/api/draw-the-animal/room/join", { code, playerId: guest, playerName: "Second" });
-  const started = await post(`/api/draw-the-animal/room/${code}/start`, { playerId: host });
+  await post(`${CONFIG.path}/join`, { code, playerId: guest, playerName: "Second" });
+  const started = await post(`${CONFIG.path}/${code}/start`, { playerId: host });
   const organ: string = started.state.organ;
-  const title = ANIMALS.find((animal) => animal.title === organ)!;
+  const title = CONFIG.items.find((item) => item.title === organ)!;
   console.log("round target:", organ, title.id);
   const trace = traceStrokes(title.id);
   console.log("trace strokes:", trace.length, "points:", trace.reduce((sum, s) => sum + s.points.length / 2, 0));
@@ -138,8 +143,8 @@ async function main() {
   const other = process.env.DRAW_OTHER;
   const guestStrokes = other ? traceStrokes(other) : scribble();
   console.log("guest draws:", other ?? "scribble", "strokes:", guestStrokes.length);
-  await post(`/api/draw-the-animal/room/${code}/drawing`, { playerId: host, strokes: trace });
-  const revealed = await post(`/api/draw-the-animal/room/${code}/drawing`, {
+  await post(`${CONFIG.path}/${code}/drawing`, { playerId: host, strokes: trace });
+  const revealed = await post(`${CONFIG.path}/${code}/drawing`, {
     playerId: guest,
     strokes: guestStrokes,
   });

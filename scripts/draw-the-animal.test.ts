@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { compareDrawings, scoreDrawing } from "../lib/draw-the-animal/judge";
 import masksFile from "../lib/draw-the-animal/masks.json";
-import { moveStrokes, scribble, traceMask } from "./draw-test-helpers";
+import { mirrorStrokes, moveStrokes, scribble, traceMask } from "./draw-test-helpers";
 import { ANIMAL_ROUNDS, ANIMALS } from "../lib/draw-the-animal/animals";
 import {
   addDrawPlayer,
@@ -64,6 +64,7 @@ assert.throws(() => submitDrawing(after, "host", [], 9_000), /Draw something bef
 const traced = traceMask(masksFile.animals, "cat");
 assert.ok(scoreDrawing("Cat", traced) > 0.5);
 assert.ok(scoreDrawing("Cat", traced) > scoreDrawing("Cat", scribble()) + 0.15);
+assert.ok(scoreDrawing("Cat", scribble()) < 0.3);
 assert.ok(scoreDrawing("Cat", traced) > scoreDrawing("Cat", traceMask(masksFile.animals, "fish")) + 0.2);
 
 const contest = compareDrawings("Cat", [
@@ -84,6 +85,12 @@ const moved = compareDrawings("Cat", [
   { playerId: "shifted", strokes: moveStrokes(traced, 30, 20, 0.9) },
 ]);
 assert.ok(Math.abs(moved.scores[0]!.score - moved.scores[1]!.score) < 0.08);
+
+const mirrored = compareDrawings("Cat", [
+  { playerId: "left", strokes: traced },
+  { playerId: "right", strokes: mirrorStrokes(traced) },
+]);
+assert.ok(Math.abs(mirrored.scores[0]!.score - mirrored.scores[1]!.score) < 0.08);
 
 
 {

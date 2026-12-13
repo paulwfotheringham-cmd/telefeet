@@ -260,48 +260,62 @@ export function createShapeJudge(options: ShapeJudgeOptions) {
     ];
 
     let best = 0;
+    // Players often draw a picture facing the other way, and some organs are
+    // just as valid mirrored (a heart pointing left or right). Try both axes.
+    const flips: Array<[number, number]> = [
+      [1, 1],
+      [-1, 1],
+      [1, -1],
+      [-1, -1],
+    ];
     for (const factor of scales) {
       const freeX = (templateWidth / inkWidth) * factor;
       const freeY = (templateHeight / inkHeight) * factor;
       const scaleX = lockAspect ? (freeX + freeY) / 2 : freeX;
       const scaleY = lockAspect ? (freeX + freeY) / 2 : freeY;
       for (const [offsetX, offsetY] of offsets) {
-        const grid = new Uint8Array(width * height);
-        for (const index of ink) {
-          const x = index % width;
-          const y = Math.floor(index / width);
-          const left = Math.round(templateCenterX + (x - inkCenterX) * scaleX + offsetX);
-          const right = Math.round(templateCenterX + (x + 1 - inkCenterX) * scaleX + offsetX);
-          const top = Math.round(templateCenterY + (y - inkCenterY) * scaleY + offsetY);
-          const bottom = Math.round(templateCenterY + (y + 1 - inkCenterY) * scaleY + offsetY);
-          const x0 = Math.max(0, Math.min(width - 1, Math.min(left, right)));
-          const x1 = Math.max(0, Math.min(width - 1, Math.max(left, right)));
-          const y0 = Math.max(0, Math.min(height - 1, Math.min(top, bottom)));
-          const y1 = Math.max(0, Math.min(height - 1, Math.max(top, bottom)));
-          for (let py = y0; py <= y1; py++) {
-            for (let px = x0; px <= x1; px++) grid[py * width + px] = 1;
+        for (const [flipX, flipY] of flips) {
+          const grid = new Uint8Array(width * height);
+          for (const index of ink) {
+            const x = index % width;
+            const y = Math.floor(index / width);
+            const mapX = (value: number) =>
+              Math.round(templateCenterX + flipX * (value - inkCenterX) * scaleX + offsetX);
+            const mapY = (value: number) =>
+              Math.round(templateCenterY + flipY * (value - inkCenterY) * scaleY + offsetY);
+            const left = mapX(x);
+            const right = mapX(x + 1);
+            const top = mapY(y);
+            const bottom = mapY(y + 1);
+            const x0 = Math.max(0, Math.min(width - 1, Math.min(left, right)));
+            const x1 = Math.max(0, Math.min(width - 1, Math.max(left, right)));
+            const y0 = Math.max(0, Math.min(height - 1, Math.min(top, bottom)));
+            const y1 = Math.max(0, Math.min(height - 1, Math.max(top, bottom)));
+            for (let py = y0; py <= y1; py++) {
+              for (let px = x0; px <= x1; px++) grid[py * width + px] = 1;
+            }
           }
-        }
 
-        let inkCount = 0;
-        let precisionSum = 0;
-        for (let index = 0; index < grid.length; index++) {
-          if (!grid[index]) continue;
-          inkCount += 1;
-          precisionSum += Math.exp(-template.distance[index]! / tolerance);
-        }
-        if (inkCount === 0) continue;
+          let inkCount = 0;
+          let precisionSum = 0;
+          for (let index = 0; index < grid.length; index++) {
+            if (!grid[index]) continue;
+            inkCount += 1;
+            precisionSum += Math.exp(-template.distance[index]! / tolerance);
+          }
+          if (inkCount === 0) continue;
 
-        const inkDistance = distanceField(grid, width, height);
-        let recallSum = 0;
-        for (const index of template.points) {
-          recallSum += Math.exp(-inkDistance[index]! / tolerance);
+          const inkDistance = distanceField(grid, width, height);
+          let recallSum = 0;
+          for (const index of template.points) {
+            recallSum += Math.exp(-inkDistance[index]! / tolerance);
+          }
+          const precision = precisionSum / inkCount;
+          const recall = recallSum / template.points.length;
+          if (precision + recall === 0) continue;
+          const f1 = (2 * precision * recall) / (precision + recall);
+          if (f1 > best) best = f1;
         }
-        const precision = precisionSum / inkCount;
-        const recall = recallSum / template.points.length;
-        if (precision + recall === 0) continue;
-        const f1 = (2 * precision * recall) / (precision + recall);
-        if (f1 > best) best = f1;
       }
     }
 
@@ -311,7 +325,7 @@ export function createShapeJudge(options: ShapeJudgeOptions) {
     const pathPixels = strokePathLength(strokes) * ((width - 1) / 1000);
     const expected = Math.max(12, template.points.length);
     const ratio = pathPixels / expected;
-    const lengthPenalty = Math.min(1, 2.8 / Math.max(0.001, ratio));
+    const lengthPenalty = Math.min(1, 1.35 / Math.max(0.001, ratio));
     return Math.max(0, Math.min(1, best * lengthPenalty));
   }
 

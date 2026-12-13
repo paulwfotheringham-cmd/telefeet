@@ -56,5 +56,6 @@ assert.notEqual(after.organs[1], after.organs[0]);
 const traced = traceMask(masksFile.instruments, "guitar");
 assert.ok(scoreDrawing("Guitar", traced) > 0.5);
 assert.ok(scoreDrawing("Guitar", traced) > scoreDrawing("Guitar", scribble()) + 0.15);
+assert.ok(scoreDrawing("Guitar", scribble()) < 0.3);
 
 console.log("draw-the-instrument.test.ts OK");

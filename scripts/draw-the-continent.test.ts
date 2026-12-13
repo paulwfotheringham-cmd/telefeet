@@ -57,5 +57,6 @@ assert.notEqual(after.organs[1], after.organs[0]);
 const traced = traceMask(masksFile.continents, "africa");
 assert.ok(scoreDrawing("Africa", traced) > 0.5);
 assert.ok(scoreDrawing("Africa", traced) > scoreDrawing("Africa", scribble()) + 0.15);
+assert.ok(scoreDrawing("Africa", scribble()) < 0.3);
 
 console.log("draw-the-continent.test.ts OK");

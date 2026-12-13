@@ -61,5 +61,6 @@ assert.throws(() => submitDrawing(after, "host", [], 9_000), /Draw something bef
 const traced = traceMask(masksFile.countries, "italy");
 assert.ok(scoreDrawing("Italy", traced) > 0.5);
 assert.ok(scoreDrawing("Italy", traced) > scoreDrawing("Italy", scribble()) + 0.15);
+assert.ok(scoreDrawing("Italy", scribble()) < 0.3);
 
 console.log("draw-the-country.test.ts OK");
