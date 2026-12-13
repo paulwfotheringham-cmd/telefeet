@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { scoreDrawing } from "../lib/draw-the-geography/judge";
+import masksFile from "../lib/draw-the-geography/masks.json";
+import { scribble, traceMask } from "./draw-test-helpers";
 import { FEATURES, GEOGRAPHY_ROUNDS } from "../lib/draw-the-geography/features";
 import {
   addDrawPlayer,
@@ -32,7 +34,7 @@ for (const title of ["Scree slope", "Pyramid peak", "Hanging valley", "V-shaped 
   assert.ok(FEATURES.some((item) => item.title === title), title);
 }
 
-let room = createDrawRoom("host", "Alex", "ABCDEF", 1_000);
+let room = createDrawRoom("host", "Alex", "ABCDEF", "separate", 1_000);
 room = addDrawPlayer(room, "guest", "Sam");
 room = startDrawGame(room, "host", mulberry32(5), 2_000);
 assert.equal(room.organs.length, 20);
@@ -51,11 +53,8 @@ const after = tickDrawRoom(room, 4_100 + REVEAL_MS);
 assert.equal(after.phase, "draw");
 assert.notEqual(after.organs[1], after.organs[0]);
 
-const trace = {
-  color: "#0f172a",
-  size: 22,
-  points: [400, 150, 500, 300, 700, 400, 700, 800, 450, 850, 400, 500],
-};
-assert.ok(scoreDrawing("Pyramid peak", [trace]) > scoreDrawing("Pyramid peak", [stroke]));
+const traced = traceMask(masksFile.features, "pyramid-peak");
+assert.ok(scoreDrawing("Pyramid peak", traced) > 0.5);
+assert.ok(scoreDrawing("Pyramid peak", traced) > scoreDrawing("Pyramid peak", scribble()) + 0.15);
 
 console.log("draw-the-geography.test.ts OK");

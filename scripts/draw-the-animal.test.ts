@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { scoreDrawing } from "../lib/draw-the-animal/judge";
+import { compareDrawings, scoreDrawing } from "../lib/draw-the-animal/judge";
+import masksFile from "../lib/draw-the-animal/masks.json";
+import { moveStrokes, scribble, traceMask } from "./draw-test-helpers";
 import { ANIMAL_ROUNDS, ANIMALS } from "../lib/draw-the-animal/animals";
 import {
   addDrawPlayer,
@@ -32,7 +34,7 @@ for (const title of ["Cat", "Elephant", "Giraffe", "Penguin", "Octopus", "Shark"
   assert.ok(ANIMALS.some((animal) => animal.title === title), title);
 }
 
-let room = createDrawRoom("host", "Alex", "ABCDEF", 1_000);
+let room = createDrawRoom("host", "Alex", "ABCDEF", "separate", 1_000);
 room = addDrawPlayer(room, "guest", "Sam");
 room = startDrawGame(room, "host", mulberry32(4), 2_000);
 assert.equal(room.organs.length, ANIMAL_ROUNDS);
@@ -59,12 +61,29 @@ assert.notEqual(after.organs[1], after.organs[0]);
 
 assert.throws(() => submitDrawing(after, "host", [], 9_000), /Draw something before you submit/);
 
-const trace = {
-  color: "#0f172a",
-  size: 22,
-  points: [200, 300, 400, 400, 600, 500, 800, 550, 500, 700, 300, 650],
-};
-assert.ok(scoreDrawing("Cat", [trace]) > scoreDrawing("Cat", [stroke]));
+const traced = traceMask(masksFile.animals, "cat");
+assert.ok(scoreDrawing("Cat", traced) > 0.5);
+assert.ok(scoreDrawing("Cat", traced) > scoreDrawing("Cat", scribble()) + 0.15);
+assert.ok(scoreDrawing("Cat", traced) > scoreDrawing("Cat", traceMask(masksFile.animals, "fish")) + 0.2);
+
+const contest = compareDrawings("Cat", [
+  { playerId: "artist", strokes: traced },
+  { playerId: "scribbler", strokes: scribble() },
+]);
+assert.deepEqual(contest.winnerIds, ["artist"]);
+assert.ok(contest.scores[0]!.score > contest.scores[1]!.score + 0.2);
+
+const junk = compareDrawings("Cat", [
+  { playerId: "one", strokes: scribble() },
+  { playerId: "two", strokes: scribble() },
+]);
+assert.deepEqual(junk.winnerIds, []);
+
+const moved = compareDrawings("Cat", [
+  { playerId: "centred", strokes: traced },
+  { playerId: "shifted", strokes: moveStrokes(traced, 30, 20, 0.9) },
+]);
+assert.ok(Math.abs(moved.scores[0]!.score - moved.scores[1]!.score) < 0.08);
 
 
 {

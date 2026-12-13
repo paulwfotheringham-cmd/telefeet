@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { scoreDrawing } from "../lib/draw-the-weapon/judge";
+import masksFile from "../lib/draw-the-weapon/masks.json";
+import { scribble, traceMask } from "./draw-test-helpers";
 import { WEAPONS, WEAPON_ROUNDS } from "../lib/draw-the-weapon/weapons";
 import {
   addDrawPlayer,
@@ -32,7 +34,7 @@ for (const title of ["Tank", "Missile", "Fighter jet", "Helicopter", "Submarine"
   assert.ok(WEAPONS.some((item) => item.title === title), title);
 }
 
-let room = createDrawRoom("host", "Alex", "ABCDEF", 1_000);
+let room = createDrawRoom("host", "Alex", "ABCDEF", "separate", 1_000);
 room = addDrawPlayer(room, "guest", "Sam");
 room = startDrawGame(room, "host", mulberry32(5), 2_000);
 assert.equal(room.organs.length, 20);
@@ -51,11 +53,8 @@ const after = tickDrawRoom(room, 4_100 + REVEAL_MS);
 assert.equal(after.phase, "draw");
 assert.notEqual(after.organs[1], after.organs[0]);
 
-const trace = {
-  color: "#0f172a",
-  size: 22,
-  points: [400, 150, 500, 300, 700, 400, 700, 800, 450, 850, 400, 500],
-};
-assert.ok(scoreDrawing("Tank", [trace]) > scoreDrawing("Tank", [stroke]));
+const traced = traceMask(masksFile.weapons, "tank");
+assert.ok(scoreDrawing("Tank", traced) > 0.5);
+assert.ok(scoreDrawing("Tank", traced) > scoreDrawing("Tank", scribble()) + 0.15);
 
 console.log("draw-the-weapon.test.ts OK");

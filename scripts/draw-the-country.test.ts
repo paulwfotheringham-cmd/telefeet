@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { scoreDrawing } from "../lib/draw-the-country/judge";
+import masksFile from "../lib/draw-the-country/masks.json";
+import { scribble, traceMask } from "./draw-test-helpers";
 import { COUNTRIES, COUNTRY_ROUNDS } from "../lib/draw-the-country/countries";
 import {
   addDrawPlayer,
@@ -32,7 +34,7 @@ for (const title of ["Italy", "Japan", "Australia", "Brazil", "United States", "
   assert.ok(COUNTRIES.some((country) => country.title === title), title);
 }
 
-let room = createDrawRoom("host", "Alex", "ABCDEF", 1_000);
+let room = createDrawRoom("host", "Alex", "ABCDEF", "separate", 1_000);
 room = addDrawPlayer(room, "guest", "Sam");
 room = startDrawGame(room, "host", mulberry32(7), 2_000);
 assert.equal(room.organs.length, COUNTRY_ROUNDS);
@@ -56,11 +58,8 @@ assert.equal(after.turnIndex, 1);
 assert.notEqual(after.organs[1], after.organs[0]);
 assert.throws(() => submitDrawing(after, "host", [], 9_000), /Draw something before you submit/);
 
-const trace = {
-  color: "#0f172a",
-  size: 22,
-  points: [300, 250, 500, 400, 700, 550, 550, 800, 400, 700],
-};
-assert.ok(scoreDrawing("Italy", [trace]) > scoreDrawing("Italy", [stroke]));
+const traced = traceMask(masksFile.countries, "italy");
+assert.ok(scoreDrawing("Italy", traced) > 0.5);
+assert.ok(scoreDrawing("Italy", traced) > scoreDrawing("Italy", scribble()) + 0.15);
 
 console.log("draw-the-country.test.ts OK");

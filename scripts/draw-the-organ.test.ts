@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { scoreDrawing } from "../lib/draw-the-organ/judge";
+import masksFile from "../lib/draw-the-organ/masks.json";
+import { scribble, traceMask } from "./draw-test-helpers";
 import { ORGAN_ROUNDS, ORGANS } from "../lib/draw-the-organ/organs";
 import {
   addDrawPlayer,
@@ -31,7 +33,7 @@ for (const title of ["Spleen", "Kidneys", "Prostate", "Appendix", "Heart", "Live
   assert.ok(ORGANS.some((organ) => organ.title === title), title);
 }
 
-let room = createDrawRoom("host", "Alex", "ABCDEF", 1_000);
+let room = createDrawRoom("host", "Alex", "ABCDEF", "separate", 1_000);
 room = addDrawPlayer(room, "guest", "Sam");
 room = startDrawGame(room, "host", mulberry32(1), 2_000);
 assert.equal(room.organs.length, ORGAN_ROUNDS);
@@ -58,11 +60,8 @@ assert.notEqual(after.organs[1], after.organs[0]);
 
 assert.throws(() => submitDrawing(after, "host", [], 9_000), /Draw something before you submit/);
 
-const trace = {
-  color: "#0f172a",
-  size: 22,
-  points: [80, 200, 200, 280, 400, 500, 620, 700, 800, 820, 500, 900],
-};
-assert.ok(scoreDrawing("Heart", [trace]) > scoreDrawing("Heart", [stroke]));
+const traced = traceMask(masksFile.organs, "heart");
+assert.ok(scoreDrawing("Heart", traced) > 0.5);
+assert.ok(scoreDrawing("Heart", traced) > scoreDrawing("Heart", scribble()) + 0.15);
 
 console.log("draw-the-organ.test.ts OK");

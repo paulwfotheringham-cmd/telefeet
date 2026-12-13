@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { scoreDrawing } from "../lib/draw-the-continent/judge";
+import masksFile from "../lib/draw-the-continent/masks.json";
+import { scribble, traceMask } from "./draw-test-helpers";
 import { CONTINENTS, CONTINENT_ROUNDS } from "../lib/draw-the-continent/continents";
 import {
   addDrawPlayer,
@@ -31,7 +33,7 @@ for (const title of ["Africa", "Antarctica", "Asia", "Europe", "North America", 
   assert.ok(CONTINENTS.some((continent) => continent.title === title), title);
 }
 
-let room = createDrawRoom("host", "Alex", "ABCDEF", 1_000);
+let room = createDrawRoom("host", "Alex", "ABCDEF", "separate", 1_000);
 room = addDrawPlayer(room, "guest", "Sam");
 room = startDrawGame(room, "host", mulberry32(3), 2_000);
 assert.equal(room.organs.length, 7);
@@ -52,11 +54,8 @@ assert.equal(after.phase, "draw");
 assert.equal(after.turnIndex, 1);
 assert.notEqual(after.organs[1], after.organs[0]);
 
-const trace = {
-  color: "#0f172a",
-  size: 22,
-  points: [250, 200, 450, 350, 700, 500, 550, 850, 350, 700],
-};
-assert.ok(scoreDrawing("Africa", [trace]) > scoreDrawing("Africa", [stroke]));
+const traced = traceMask(masksFile.continents, "africa");
+assert.ok(scoreDrawing("Africa", traced) > 0.5);
+assert.ok(scoreDrawing("Africa", traced) > scoreDrawing("Africa", scribble()) + 0.15);
 
 console.log("draw-the-continent.test.ts OK");
