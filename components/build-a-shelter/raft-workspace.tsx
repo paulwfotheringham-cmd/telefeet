@@ -109,13 +109,22 @@ export function RaftWorkspace({
       z,
     };
     onSave([...placements, placement]);
-    setSelectedMaterial(null);
     setSelectedPlacementId(placement.id);
+    const remainingAfter = remainingMaterialCount(itemId, [...placements, placement]);
+    if (remainingAfter <= 0) {
+      setSelectedMaterial(null);
+    }
   }
 
   function onBoardClick(event: MouseEvent<HTMLDivElement>) {
     if ((event.target as HTMLElement).closest("[data-placement]")) return;
-    if (selectedPlacement && !selectedMaterial) {
+    // Placing always takes priority while a material is selected, so several
+    // pieces of the same kind can be dropped one after another.
+    if (selectedMaterial) {
+      placeAt(boardPoint(event));
+      return;
+    }
+    if (selectedPlacement) {
       onSave(
         placements.map((placement) =>
           placement.id === selectedPlacement.id
@@ -125,7 +134,6 @@ export function RaftWorkspace({
       );
       return;
     }
-    if (selectedMaterial) placeAt(boardPoint(event));
   }
 
   function rotateSelected() {
