@@ -4,6 +4,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, type MouseEvent } from 
 
 import {
   EXTRA_SHELTER_ROLES,
+  MATERIAL_ROLES,
   SHELTER_FINAL_STAGE_INDEX,
   SHELTER_MATERIALS,
   SHELTER_ROLE_INFO,
@@ -44,6 +45,17 @@ function clampSchematicPoint(value: number) {
   return Math.max(8, Math.min(92, Math.round(value)));
 }
 
+function roleStageIndex(role: ShelterRole) {
+  for (const stage of SHELTER_STAGES) {
+    if (stage.slots.some((slot) => slot.role === role)) return stage.index;
+  }
+  return SHELTER_FINAL_STAGE_INDEX;
+}
+
+function materialPrefix(name: string) {
+  return /s$/i.test(name) ? "These" : "This";
+}
+
 export function ShelterWorkspace({
   state,
   playerId,
@@ -69,13 +81,29 @@ export function ShelterWorkspace({
   const [animation, setAnimation] = useState<AnimationState | null>(null);
   const [reveal, setReveal] = useState(0);
   const [committing, setCommitting] = useState(false);
+  const [previewStageIndex, setPreviewStageIndex] = useState<number | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
 
+  const currentStageIndex = Math.min(state.you.stageIndex, SHELTER_FINAL_STAGE_INDEX);
+  const currentStage = shelterStage(currentStageIndex);
+  const nextStage =
+    currentStageIndex < SHELTER_FINAL_STAGE_INDEX
+      ? shelterStage(currentStageIndex + 1)
+      : null;
   const displayStageIndex = animation
     ? animation.stage
-    : Math.min(state.you.stageIndex, SHELTER_FINAL_STAGE_INDEX);
+    : previewStageIndex !== null
+      ? previewStageIndex
+      : currentStageIndex;
   const stage = shelterStage(displayStageIndex);
-  const locked = Boolean(animation) || submitted || state.you.stageIndex >= SHELTER_STAGES.length;
+  const previewing =
+    !animation && previewStageIndex !== null && previewStageIndex !== currentStageIndex;
+  const previewStageDone = previewing && displayStageIndex < state.you.stageIndex;
+  const locked =
+    Boolean(animation) ||
+    submitted ||
+    state.you.stageIndex >= SHELTER_STAGES.length ||
+    previewing;
 
   const stagePlacements = useMemo(
     () => placements.filter((placement) => placement.stage === displayStageIndex),
@@ -119,12 +147,22 @@ export function ShelterWorkspace({
   const activeRoles = activeMaterial
     ? rolesForMaterialInStage(activeMaterial, displayStageIndex)
     : [];
+  const laterRoles = activeMaterial
+    ? MATERIAL_ROLES[activeMaterial]
+        .filter((role) => !activeRoles.includes(role))
+        .map((role) => ({ role, stageIndex: roleStageIndex(role) }))
+        .filter((entry) => entry.stageIndex > currentStageIndex)
+    : [];
+  const firstFutureStage = laterRoles.length
+    ? shelterStage(laterRoles[0]!.stageIndex)
+    : null;
 
   useEffect(() => {
     // A new stage (or a fresh round) resets transient editor selections.
     setActiveMaterial(null);
     setActiveRole(null);
     setSelectedPlacementId(null);
+    setPreviewStageIndex(null);
   }, [state.you.stageIndex, state.round]);
 
   useEffect(() => {
@@ -147,11 +185,22 @@ export function ShelterWorkspace({
     return () => window.clearInterval(timer);
   }, [animation]);
 
+  function selectStageTab(index: number) {
+    if (animation) return;
+    setActiveMaterial(null);
+    setActiveRole(null);
+    setSelectedPlacementId(null);
+    if (index === currentStageIndex) {
+      setPreviewStageIndex(null);
+    } else {
+      setPreviewStageIndex(index);
+    }
+  }
+
   function selectMaterial(itemId: ShelterItemId) {
     if (locked) return;
     const remaining = remainingMaterialCount(itemId, placements);
-    const roles = rolesForMaterialInStage(itemId, displayStageIndex);
-    if (remaining <= 0 || roles.length === 0) return;
+    if (remaining <= 0) return;
     setSelectedPlacementId(null);
     setActiveMaterial((current) => (current === itemId ? null : itemId));
     setActiveRole(null);
@@ -265,6 +314,7 @@ export function ShelterWorkspace({
     setActiveMaterial(null);
     setActiveRole(null);
     setSelectedPlacementId(null);
+    setPreviewStageIndex(null);
     setReveal(0);
     setAnimation({
       stage: committedStageIndex,
@@ -275,7 +325,7 @@ export function ShelterWorkspace({
   }
 
   async function commitStage() {
-    if (locked || !stageComplete || committing) return;
+    if (locked || previewing || !stageComplete || committing) return;
     const committedStageIndex = state.you.stageIndex;
     setCommitting(true);
     try {
@@ -316,23 +366,34 @@ export function ShelterWorkspace({
           <div className="grid grid-cols-2 gap-2">
             {SHELTER_MATERIALS.map((material) => {
               const remaining = remainingMaterialCount(material.id, placements);
-              const roles = rolesForMaterialInStage(material.id, displayStageIndex);
-              const usable = remaining > 0 && roles.length > 0 && !locked;
+              const rolesNow = rolesForMaterialInStage(material.id, currentStageIndex);
+              const unlockedNow = rolesNow.length > 0;
+              const selectable = remaining > 0 && !locked;
               const selected = activeMaterial === material.id;
+              const firstRole = MATERIAL_ROLES[material.id][0]!;
+              const firstRoleStage = shelterStage(roleStageIndex(firstRole));
               return (
                 <button
                   key={material.id}
                   type="button"
-                  disabled={!usable}
+                  disabled={!selectable}
                   onClick={() => selectMaterial(material.id)}
                   className={`group rounded-xl border p-2 text-left transition ${
                     selected
                       ? "border-cyan-200/70 bg-cyan-200/10 ring-2 ring-cyan-200/20"
-                      : usable
-                        ? "border-white/10 bg-slate-950/35 hover:border-white/25 hover:bg-white/[0.06]"
+                      : selectable
+                        ? unlockedNow
+                          ? "border-white/10 bg-slate-950/35 hover:border-white/25 hover:bg-white/[0.06]"
+                          : "border-amber-200/25 bg-amber-200/[0.05] hover:border-amber-200/45 hover:bg-amber-200/[0.09]"
                         : "border-white/5 bg-black/20 opacity-40"
                   }`}
-                  title={`${material.name}: ${material.description}`}
+                  title={
+                    remaining <= 0
+                      ? `${material.name}: all pieces used`
+                      : unlockedNow
+                        ? `${material.name}: ${material.description}`
+                        : `${material.name}: ${material.description}. Unlocks in the ${firstRoleStage.shortTitle} stage.`
+                  }
                 >
                   <div className="flex h-11 items-center justify-center px-1">
                     <ShelterPiece
@@ -345,35 +406,87 @@ export function ShelterWorkspace({
                   </span>
                   <span className="mt-0.5 flex items-center justify-between gap-1 text-[9px] text-slate-500">
                     <span>{remaining} left</span>
-                    {roles.length === 0 && remaining > 0 ? <span>later stage</span> : null}
+                    {remaining > 0 && !unlockedNow ? (
+                      <span className="text-right text-amber-200/80">
+                        {firstRoleStage.shortTitle}
+                      </span>
+                    ) : null}
                   </span>
                 </button>
               );
             })}
           </div>
 
-          {activeMaterial && activeRoles.length > 0 ? (
+          {previewing ? (
+            <p className="mt-3 rounded-xl border border-cyan-200/20 bg-cyan-950/25 p-3 text-[10px] leading-4 text-cyan-100/80">
+              Previewing the {stage.shortTitle} stage. Return to the {currentStage.shortTitle}{" "}
+              stage to place pieces.
+            </p>
+          ) : activeMaterial ? (
             <div className="mt-3 rounded-xl border border-cyan-200/30 bg-cyan-950/30 p-3">
               <p className="text-[11px] font-bold text-cyan-50">
-                This {shelterMaterial(activeMaterial).name.toLowerCase()} is for…
+                {materialPrefix(shelterMaterial(activeMaterial).name)}{" "}
+                {shelterMaterial(activeMaterial).name.toLowerCase()}{" "}
+                {materialPrefix(shelterMaterial(activeMaterial).name) === "These"
+                  ? "are"
+                  : "is"}{" "}
+                for…
               </p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {activeRoles.map((role) => (
-                  <button
-                    key={role}
-                    type="button"
-                    onClick={() => selectRole(role)}
-                    className={`rounded-lg border px-2.5 py-1.5 text-[10px] font-semibold transition ${
-                      activeRole === role
-                        ? "border-cyan-200 bg-cyan-200 text-[#07313b]"
-                        : "border-white/15 bg-white/[0.05] text-slate-200 hover:bg-white/10"
-                    }`}
-                    title={SHELTER_ROLE_INFO[role].question}
-                  >
-                    {SHELTER_ROLE_INFO[role].label}
-                  </button>
-                ))}
-              </div>
+              {activeRoles.length > 0 ? (
+                <>
+                  <p className="mt-2 text-[9px] font-bold uppercase tracking-wider text-cyan-200/75">
+                    Available now · {currentStage.shortTitle}
+                  </p>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {activeRoles.map((role) => (
+                      <button
+                        key={role}
+                        type="button"
+                        onClick={() => selectRole(role)}
+                        className={`rounded-lg border px-2.5 py-1.5 text-[10px] font-semibold transition ${
+                          activeRole === role
+                            ? "border-cyan-200 bg-cyan-200 text-[#07313b]"
+                            : "border-white/15 bg-white/[0.05] text-slate-200 hover:bg-white/10"
+                        }`}
+                        title={SHELTER_ROLE_INFO[role].question}
+                      >
+                        {SHELTER_ROLE_INFO[role].label}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <p className="mt-2 rounded-lg border border-amber-200/25 bg-amber-200/[0.06] p-2 text-[10px] leading-4 text-amber-100/90">
+                  Not needed for the {currentStage.shortTitle} stage.
+                  {firstFutureStage
+                    ? ` Unlocks in the ${firstFutureStage.title} stage.`
+                    : ""}
+                </p>
+              )}
+              {laterRoles.length > 0 ? (
+                <div className="mt-3">
+                  <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                    Unlocks in later stages
+                  </p>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {laterRoles.map(({ role, stageIndex: roleStage }) => (
+                      <button
+                        key={role}
+                        type="button"
+                        disabled
+                        className="cursor-not-allowed rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[10px] font-semibold text-slate-400"
+                        title={`${SHELTER_ROLE_INFO[role].question} · Unlocks in the ${shelterStage(roleStage).shortTitle} stage.`}
+                      >
+                        🔒 {SHELTER_ROLE_INFO[role].label}
+                        <span className="text-slate-500">
+                          {" "}
+                          · {shelterStage(roleStage).shortTitle}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
               {activeRole ? (
                 <p className="mt-2 text-[10px] leading-4 text-cyan-100/80">
                   {EXTRA_SHELTER_ROLES.includes(activeRole)
@@ -382,16 +495,16 @@ export function ShelterWorkspace({
                   {" "}
                   {activeRemaining} left.
                 </p>
-              ) : (
+              ) : activeRoles.length > 0 ? (
                 <p className="mt-2 text-[10px] leading-4 text-slate-400">
-                  Choose its job first.
+                  Choose its job above to start placing it.
                 </p>
-              )}
+              ) : null}
             </div>
           ) : (
             <p className="mt-3 rounded-xl border border-white/10 bg-black/20 p-3 text-[10px] leading-4 text-slate-400">
-              Pick a material, choose what it is for, then click its blueprint slot. Each
-              stage is committed and built before the next unlocks.
+              Pick any material to see every job it can do. Unlock roles by finishing the
+              current stage: place its pieces on the blueprint, then commit to build it.
             </p>
           )}
         </aside>
@@ -467,9 +580,17 @@ export function ShelterWorkspace({
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[.22em] text-cyan-200">
-                  Blueprint · Stage {displayStageIndex + 1} of {SHELTER_STAGES.length}
+                  Blueprint · {previewing ? "Preview stage" : "Stage"}{" "}
+                  {displayStageIndex + 1} of {SHELTER_STAGES.length}
                 </p>
-                <h2 className="mt-1 text-lg font-black text-white">{stage.title}</h2>
+                <h2 className="mt-1 text-lg font-black text-white">
+                  {stage.title}
+                  {previewing && !previewStageDone ? (
+                    <span className="ml-2 align-middle text-[9px] font-bold uppercase tracking-wider text-amber-200">
+                      🔒 Locked preview
+                    </span>
+                  ) : null}
+                </h2>
                 <p className="mt-1 text-[11px] leading-5 text-slate-300">{stage.instruction}</p>
               </div>
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-cyan-200/25 bg-cyan-200/10 text-base">
@@ -477,26 +598,85 @@ export function ShelterWorkspace({
               </span>
             </div>
 
-            <div className="mt-3 flex flex-wrap gap-1.5">
+            <p className="mt-3 text-[9px] font-bold uppercase tracking-[0.16em] text-slate-500">
+              Build stages · tap any stage to preview
+            </p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
               {SHELTER_STAGES.map((item) => {
                 const done = item.index < state.you.stageIndex;
-                const current = item.index === displayStageIndex;
+                const isCurrent =
+                  item.index === currentStageIndex && state.you.stageIndex < SHELTER_STAGES.length;
+                const viewing = item.index === displayStageIndex;
                 return (
-                  <span
+                  <button
                     key={item.id}
-                    className={`rounded-full border px-2 py-1 text-[9px] font-bold uppercase tracking-wider ${
+                    type="button"
+                    onClick={() => selectStageTab(item.index)}
+                    title={
                       done
-                        ? "border-emerald-300/35 bg-emerald-300/10 text-emerald-100"
-                        : current
-                          ? "border-cyan-200/50 bg-cyan-200/10 text-cyan-100"
-                          : "border-white/10 bg-white/[0.03] text-slate-500"
-                    }`}
+                        ? "Completed stage — click to preview"
+                        : isCurrent
+                          ? "Current stage — click to edit"
+                          : `Locked — finish ${currentStage.shortTitle} first (click to preview)`
+                    }
+                    className={`rounded-full border px-2 py-1 text-[9px] font-bold uppercase tracking-wider transition ${
+                      done
+                        ? "border-emerald-300/35 bg-emerald-300/10 text-emerald-100 hover:bg-emerald-300/20"
+                        : isCurrent
+                          ? "border-cyan-200/60 bg-cyan-200/15 text-cyan-50 hover:bg-cyan-200/25"
+                          : "border-white/10 bg-white/[0.03] text-slate-400 hover:border-white/25 hover:bg-white/[0.08] hover:text-slate-200"
+                    } ${viewing ? "ring-2 ring-cyan-200/45 ring-offset-2 ring-offset-[#0b202b]" : ""}`}
                   >
-                    {done ? "✓ " : ""}
+                    {done ? "✓ " : isCurrent ? "▶ " : "🔒 "}
                     {item.shortTitle}
-                  </span>
+                  </button>
                 );
               })}
+            </div>
+
+            <div
+              className={`mt-3 rounded-xl border px-3 py-2 text-[11px] leading-4 ${
+                animation
+                  ? "border-cyan-200/30 bg-cyan-200/[0.08] text-cyan-50"
+                  : previewing
+                    ? previewStageDone
+                      ? "border-emerald-300/25 bg-emerald-300/[0.07] text-emerald-50"
+                      : "border-amber-200/30 bg-amber-200/[0.08] text-amber-50"
+                    : stageComplete
+                      ? "border-emerald-300/30 bg-emerald-300/[0.08] text-emerald-50"
+                      : "border-cyan-200/25 bg-cyan-200/[0.06] text-cyan-50"
+              }`}
+            >
+              {animation ? (
+                <>
+                  🔨 Building the {stage.shortTitle.toLowerCase()} stage — watch your castaway in
+                  the center scene.
+                </>
+              ) : previewing ? (
+                previewStageDone ? (
+                  <>
+                    ✓ Completed stage preview. Click{" "}
+                    <strong>{currentStage.shortTitle}</strong> above to return to the current
+                    stage.
+                  </>
+                ) : (
+                  <>
+                    🔒 Preview only. <strong>{stage.title}</strong> unlocks after you place{" "}
+                    {currentStage.roleSummary} and commit the {currentStage.shortTitle} stage.
+                  </>
+                )
+              ) : stageComplete ? (
+                <>
+                  ✓ {stage.shortTitle} stage is complete — commit it to build it and unlock{" "}
+                  {nextStage ? nextStage.shortTitle : "the final reveal"}.
+                </>
+              ) : (
+                <>
+                  Step {currentStageIndex + 1} of {SHELTER_STAGES.length}: place{" "}
+                  {stage.roleSummary} on the glowing blueprint slots. Commit to unlock{" "}
+                  {nextStage ? nextStage.shortTitle : "the shelter reveal"}.
+                </>
+              )}
             </div>
 
             <div
@@ -654,9 +834,30 @@ export function ShelterWorkspace({
                   </div>
                 </div>
               ) : null}
+
+              {previewing ? (
+                <div className="absolute inset-0 z-30 grid place-items-center bg-[#062334]/85 px-5 text-center backdrop-blur-[2px]">
+                  <div>
+                    <p className="text-2xl">{previewStageDone ? "✓" : "🔒"}</p>
+                    <p className="mt-2 text-sm font-bold text-white">{stage.title}</p>
+                    <p className="mt-1 max-w-[260px] text-[11px] leading-5 text-slate-300">
+                      {previewStageDone
+                        ? "This stage is already built. Go back to the current stage to keep working."
+                        : `Finish ${currentStage.shortTitle} first: place ${currentStage.roleSummary} and press Commit to unlock this stage.`}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewStageIndex(null)}
+                      className="mt-3 rounded-lg bg-cyan-200 px-3 py-1.5 text-[11px] font-bold text-[#07313b] transition hover:bg-cyan-100"
+                    >
+                      Back to {currentStage.shortTitle} stage
+                    </button>
+                  </div>
+                </div>
+              ) : null}
             </div>
 
-            {selectedPlacement && selectedMaterialInfo ? (
+            {selectedPlacement && selectedMaterialInfo && !previewing ? (
               <div className="mt-3 rounded-xl border border-cyan-200/25 bg-cyan-950/25 p-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -714,29 +915,43 @@ export function ShelterWorkspace({
                   </p>
                 ) : null}
               </div>
-            ) : (
+            ) : previewing ? null : (
               <p className="mt-3 text-[10px] leading-4 text-slate-500">
                 Pieces snap to the blueprint slots. Pick a placed piece to rotate or remove it
                 before committing the stage.
               </p>
             )}
 
-            <button
-              type="button"
-              disabled={!stageComplete || locked || committing || busy}
-              onClick={() => void commitStage()}
-              className="mt-3 w-full rounded-xl bg-amber-200 px-4 py-3 text-sm font-extrabold text-[#33210b] shadow-lg shadow-amber-950/20 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              {committing
-                ? "Committing stage…"
-                : displayStageIndex === SHELTER_FINAL_STAGE_INDEX
-                  ? "Commit final stage & lock shelter"
-                  : `Commit ${stage.shortTitle.toLowerCase()} →`}
-            </button>
+            {previewing ? (
+              <button
+                type="button"
+                onClick={() => setPreviewStageIndex(null)}
+                className="mt-3 w-full rounded-xl border border-cyan-200/40 bg-cyan-200/10 px-4 py-3 text-sm font-bold text-cyan-50 transition hover:bg-cyan-200/20"
+              >
+                ← Back to {currentStage.shortTitle} stage
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={!stageComplete || locked || committing || busy}
+                onClick={() => void commitStage()}
+                className="mt-3 w-full rounded-xl bg-amber-200 px-4 py-3 text-sm font-extrabold text-[#33210b] shadow-lg shadow-amber-950/20 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {committing
+                  ? "Committing stage…"
+                  : currentStageIndex === SHELTER_FINAL_STAGE_INDEX
+                    ? "Commit final stage & lock shelter"
+                    : `Commit ${currentStage.shortTitle.toLowerCase()} & unlock ${nextStage?.shortTitle ?? "next stage"} →`}
+              </button>
+            )}
             <p className="mt-2 text-center text-[10px] text-slate-500">
-              {stageComplete
-                ? "Stage complete — commit it to start the build animation."
-                : `${filledBySlot.size}/${stage.slots.length} ${stage.roleSummary} placed`}
+              {previewing
+                ? previewStageDone
+                  ? "Completed stage · click Back to keep building"
+                  : `Locked — finish ${currentStage.shortTitle} to unlock this stage`
+                : stageComplete
+                  ? `Stage complete — commit it to build & unlock ${nextStage ? nextStage.shortTitle : "the reveal"}.`
+                  : `${filledBySlot.size}/${stage.slots.length} ${stage.roleSummary} placed`}
             </p>
           </section>
         </aside>
