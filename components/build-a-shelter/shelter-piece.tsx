@@ -189,6 +189,28 @@ export function ShelterPiece({
           <path d="M96 39h31" stroke="#7C5B39" strokeWidth="1.2" strokeLinecap="round" />
         </>
       ) : null}
+
+      {kind === "cup" ? (
+        <>
+          <ellipse cx="110" cy="52" rx="34" ry="5" fill="#0B2B33" opacity=".18" />
+          <path d="M78 18h64v26c0 6-14 12-32 12S78 50 78 44V18Z" fill="#D8F0F2" stroke="#4F9FB2" strokeWidth="2.2" />
+          <ellipse cx="110" cy="18" rx="32" ry="9" fill="#BFE7EC" stroke="#4F9FB2" strokeWidth="2" />
+          <path d="M142 24c16 0 22 8 20 18-2 9-11 12-20 9" fill="none" stroke="#4F9FB2" strokeWidth="4" strokeLinecap="round" />
+          <path d="M92 28c10-3 26-3 36 0M90 40c12 3 28 3 40 0" stroke="#FFFFFF" strokeOpacity=".65" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M98 34h24" stroke="#7DBBC8" strokeWidth="1.4" strokeLinecap="round" />
+        </>
+      ) : null}
+
+      {kind === "food" ? (
+        <>
+          <ellipse cx="110" cy="52" rx="62" ry="6" fill="#0B2B33" opacity=".18" />
+          <path d="M62 34c-4-16 8-26 22-24 4-12 18-16 28-8 10-8 24-4 28 8 14-2 26 8 22 24-4 14-18 18-32 14-6 6-14 9-22 9s-16-3-22-9c-14 4-28 0-24-14Z" fill="#F2C56B" stroke="#9A6A2F" strokeWidth="2.2" />
+          <path d="M80 30c6-8 16-10 24-4m24-2c6-6 16-6 22 2m-40 12c8 4 20 4 28 0" stroke="#FFE7A8" strokeOpacity=".8" strokeWidth="2" strokeLinecap="round" />
+          <path d="M108 18l4-12m-2 0c6-4 14-3 18 2" stroke="#6F9A45" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="92" cy="36" r="3" fill="#D98A4B" />
+          <circle cx="128" cy="38" r="3" fill="#D98A4B" />
+        </>
+      ) : null}
     </svg>
   );
 }

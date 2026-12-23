@@ -18,6 +18,8 @@ export type ShelterPlacement = {
   x: number;
   y: number;
   rotation: number;
+  /** Stacking order for free-form builds (higher = on top). */
+  z?: number;
   /** Shelter stage construction metadata. Raft placements leave these unset. */
   role?: ShelterRole;
   slotId?: string;

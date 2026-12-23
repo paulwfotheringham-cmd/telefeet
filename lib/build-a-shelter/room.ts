@@ -225,6 +225,7 @@ function parsePlacementBase(raw: unknown): {
   x: number;
   y: number;
   rotation: number;
+  z?: number;
   role?: string;
   slotId?: string;
   stage?: number;
@@ -236,6 +237,7 @@ function parsePlacementBase(raw: unknown): {
   const x = typeof item.x === "number" ? item.x : Number.NaN;
   const y = typeof item.y === "number" ? item.y : Number.NaN;
   const rotation = typeof item.rotation === "number" ? item.rotation : 0;
+  const z = typeof item.z === "number" && Number.isFinite(item.z) ? Math.trunc(item.z) : undefined;
   if (!validInstanceIds.has(id)) throw new Error("Invalid or duplicate material.");
   const inventoryItem = SHELTER_INVENTORY.find((entry) => entry.id === id);
   if (!inventoryItem || inventoryItem.itemId !== itemId) {
@@ -250,6 +252,7 @@ function parsePlacementBase(raw: unknown): {
     x,
     y,
     rotation,
+    z,
     role: typeof item.role === "string" ? item.role : undefined,
     slotId: typeof item.slotId === "string" && item.slotId ? item.slotId : undefined,
     stage: typeof item.stage === "number" && Number.isFinite(item.stage)
@@ -273,6 +276,9 @@ function validateRaftPlacements(value: unknown): ShelterPlacement[] {
     if (![0, 90, 180, 270].includes(item.rotation)) {
       throw new Error("Invalid material rotation.");
     }
+    if (item.z !== undefined && (item.z < -10 || item.z > 10)) {
+      throw new Error("Invalid stacking order.");
+    }
     seen.add(item.id);
     placements.push({
       id: item.id,
@@ -280,6 +286,7 @@ function validateRaftPlacements(value: unknown): ShelterPlacement[] {
       x: item.x,
       y: item.y,
       rotation: item.rotation,
+      z: item.z ?? 0,
     });
   }
   return placements;

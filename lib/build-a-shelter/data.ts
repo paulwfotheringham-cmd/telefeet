@@ -6,7 +6,9 @@
   | "driftwood"
   | "stones"
   | "plank"
-  | "crate";
+  | "crate"
+  | "cup"
+  | "food";
 
 export type ShelterItem = {
   id: string;
@@ -30,7 +32,7 @@ export const SHELTER_MATERIALS: readonly ShelterMaterial[] = [
   {
     id: "bamboo",
     name: "Bamboo pole",
-    description: "Floor beams, wall posts and roof timbers",
+    description: "Frame beams, mast, oars and roof timbers",
     icon: "bamboo",
     count: 14,
     strong: true,
@@ -60,7 +62,7 @@ export const SHELTER_MATERIALS: readonly ShelterMaterial[] = [
   {
     id: "plastic-sheet",
     name: "Plastic sheet",
-    description: "Waterproof emergency roof cover",
+    description: "Waterproof roof cover, sail or solar-still skin",
     icon: "plastic-sheet",
     count: 2,
     strong: false,
@@ -80,7 +82,7 @@ export const SHELTER_MATERIALS: readonly ShelterMaterial[] = [
   {
     id: "stones",
     name: "Stones",
-    description: "Foundation footings that steady the build",
+    description: "Ballast and solar-still base",
     icon: "stones",
     count: 2,
     strong: true,
@@ -90,7 +92,7 @@ export const SHELTER_MATERIALS: readonly ShelterMaterial[] = [
   {
     id: "plank",
     name: "Wooden plank",
-    description: "Floor beam, table top or seat",
+    description: "Deck, rudder or oar",
     icon: "plank",
     count: 2,
     strong: true,
@@ -100,10 +102,30 @@ export const SHELTER_MATERIALS: readonly ShelterMaterial[] = [
   {
     id: "crate",
     name: "Supply crate",
-    description: "Dry storage, table or seat",
+    description: "Dry cargo basket / storage",
     icon: "crate",
     count: 1,
     strong: true,
+    waterproof: false,
+    flat: true,
+  },
+  {
+    id: "cup",
+    name: "Cup",
+    description: "Bail water and drink from the solar still",
+    icon: "cup",
+    count: 1,
+    strong: false,
+    waterproof: true,
+    flat: false,
+  },
+  {
+    id: "food",
+    name: "Food bundle",
+    description: "Provisions for the crossing",
+    icon: "food",
+    count: 1,
+    strong: false,
     waterproof: false,
     flat: true,
   },
@@ -208,6 +230,8 @@ export const MATERIAL_ROLES: Record<ShelterItemId, readonly ShelterRole[]> = {
   stones: ["foundation"],
   plank: ["floor-beam", "table", "seat"],
   crate: ["table", "seat", "storage"],
+  cup: [],
+  food: [],
 };
 
 export type ShelterStageId = "floor" | "walls" | "roof-frame" | "roof-cover" | "finish";

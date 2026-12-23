@@ -92,7 +92,7 @@ function fullShelterBuild(): ShelterPlacement[] {
 }
 
 // --- Data + inventory -------------------------------------------------------
-assert.equal(SHELTER_INVENTORY.length, 35, "shelter kit has 35 pieces");
+assert.equal(SHELTER_INVENTORY.length, 37, "shelter kit has 37 pieces");
 assert.equal(SHELTER_STAGE_COUNT, 5);
 assert.deepEqual(
   SHELTER_STAGES.map((stage) => stage.slots.length),

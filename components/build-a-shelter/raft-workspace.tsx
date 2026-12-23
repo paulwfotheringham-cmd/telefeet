@@ -19,7 +19,30 @@ function snap(value: number) {
   return Math.max(5, Math.min(95, Math.round(value / 5) * 5));
 }
 
-/** Classic free-form raft board kept intact while Shelter gets the schematic rebuild. */
+function maxZ(placements: ShelterPlacement[]) {
+  return placements.reduce((max, placement) => Math.max(max, placement.z ?? 0), 0);
+}
+
+function minZ(placements: ShelterPlacement[]) {
+  return placements.reduce((min, placement) => Math.min(min, placement.z ?? 0), 0);
+}
+
+function raftHolds(placements: ShelterPlacement[]) {
+  const raftZone = placements.filter(
+    (item) => item.x >= 20 && item.x <= 78 && item.y >= 48 && item.y <= 82,
+  );
+  const floatParts = raftZone.filter(
+    (item) =>
+      item.itemId === "bamboo" ||
+      item.itemId === "driftwood" ||
+      item.itemId === "plastic-sheet" ||
+      item.itemId === "plank",
+  );
+  const hasTwine = placements.some((item) => item.itemId === "twine");
+  return floatParts.length >= 3 && hasTwine;
+}
+
+/** Classic free-form raft board with layering, new salvage and a surf test. */
 export function RaftWorkspace({
   state,
   serverNow,
@@ -37,11 +60,17 @@ export function RaftWorkspace({
   const submitted = state.you.submitted;
   const [selectedMaterial, setSelectedMaterial] = useState<ShelterItemId | null>(null);
   const [selectedPlacementId, setSelectedPlacementId] = useState<string | null>(null);
+  const [placeOnTop, setPlaceOnTop] = useState(true);
+  const [voyagePhase, setVoyagePhase] = useState<"idle" | "testing" | "done">("idle");
   const boardRef = useRef<HTMLDivElement>(null);
   const dragSource = useRef<DragSource | null>(null);
 
   const selectedPlacement =
     placements.find((placement) => placement.id === selectedPlacementId) ?? null;
+
+  const orderedPlacements = [...placements].sort(
+    (a, b) => (a.z ?? 0) - (b.z ?? 0) || a.id.localeCompare(b.id),
+  );
 
   function boardPoint(event: MouseEvent<HTMLDivElement> | DragEvent<HTMLDivElement>) {
     const rect = boardRef.current?.getBoundingClientRect();
@@ -70,12 +99,14 @@ export function RaftWorkspace({
     if (!itemId) return;
     const inventoryItem = nextUnusedInventoryItem(itemId, placements);
     if (!inventoryItem) return;
+    const z = placeOnTop ? maxZ(placements) + 1 : minZ(placements) - 1;
     const placement: ShelterPlacement = {
       id: inventoryItem.id,
       itemId: inventoryItem.itemId,
       x: point.x,
       y: point.y,
       rotation: 0,
+      z,
     };
     onSave([...placements, placement]);
     setSelectedMaterial(null);
@@ -113,6 +144,49 @@ export function RaftWorkspace({
     onSave(placements.filter((placement) => placement.id !== selectedPlacement.id));
     setSelectedPlacementId(null);
   }
+
+  function moveLayer(delta: number) {
+    if (!selectedPlacement || submitted) return;
+    onSave(
+      placements.map((placement) =>
+        placement.id === selectedPlacement.id
+          ? { ...placement, z: (placement.z ?? 0) + delta }
+          : placement,
+      ),
+    );
+  }
+
+  function toFront() {
+    if (!selectedPlacement || submitted) return;
+    onSave(
+      placements.map((placement) =>
+        placement.id === selectedPlacement.id
+          ? { ...placement, z: maxZ(placements) + 1 }
+          : placement,
+      ),
+    );
+  }
+
+  function toBack() {
+    if (!selectedPlacement || submitted) return;
+    onSave(
+      placements.map((placement) =>
+        placement.id === selectedPlacement.id
+          ? { ...placement, z: minZ(placements) - 1 }
+          : placement,
+      ),
+    );
+  }
+
+  async function handleSubmit() {
+    if (busy || submitted || placements.length === 0) return;
+    setVoyagePhase("testing");
+    await new Promise((resolve) => window.setTimeout(resolve, 2200));
+    setVoyagePhase("done");
+    await onSubmit();
+  }
+
+  const holds = raftHolds(placements);
 
   return (
     <div className="grid gap-4 xl:grid-cols-[260px_minmax(0,1fr)]">
@@ -170,6 +244,25 @@ export function RaftWorkspace({
             );
           })}
         </div>
+
+        <div className="mt-3 rounded-xl border border-white/10 bg-black/25 p-2.5">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            Placement layer
+          </p>
+          <label className="mt-2 flex items-center gap-2 text-[11px] text-slate-300">
+            <input
+              type="checkbox"
+              checked={placeOnTop}
+              disabled={submitted}
+              onChange={(event) => setPlaceOnTop(event.target.checked)}
+              className="h-3.5 w-3.5 accent-cyan-300"
+            />
+            New pieces on top
+          </label>
+          <p className="mt-1 text-[9px] leading-4 text-slate-500">
+            Uncheck to tuck new pieces under the current stack.
+          </p>
+        </div>
       </aside>
 
       <div className="min-w-0 space-y-3">
@@ -191,7 +284,7 @@ export function RaftWorkspace({
                 ? `Tap the water to place ${shelterMaterial(selectedMaterial).name.toLowerCase()}`
                 : "Raft build area"}
           </div>
-          {placements.map((placement) => (
+          {orderedPlacements.map((placement) => (
             <button
               key={placement.id}
               type="button"
@@ -212,9 +305,10 @@ export function RaftWorkspace({
                 left: `${placement.x}%`,
                 top: `${placement.y}%`,
                 width: "17%",
+                zIndex: (placement.z ?? 0) + 10,
                 transform: `translate(-50%, -50%) rotate(${placement.rotation}deg)`,
               }}
-              className="absolute block bg-transparent p-0 leading-none"
+              className="absolute block bg-transparent p-0 leading-none transition-transform hover:scale-[1.03]"
               title="Drag to move"
             >
               <ShelterPiece
@@ -227,14 +321,52 @@ export function RaftWorkspace({
               />
             </button>
           ))}
-          {submitted ? (
-            <div className="absolute inset-0 grid place-items-center bg-slate-950/50 backdrop-blur-[2px]">
-              <div className="rounded-2xl border border-white/20 bg-slate-950/85 px-6 py-5 text-center shadow-2xl">
-                <p className="text-2xl">✓</p>
-                <p className="mt-2 font-bold">Raft submitted</p>
-                <p className="mt-1 text-xs text-slate-400">
-                  Waiting for the others to finish…
-                </p>
+          {submitted || voyagePhase !== "idle" ? (
+            <div className="absolute inset-0 grid place-items-center bg-slate-950/55 backdrop-blur-[2px]">
+              <div className="w-[min(92%,420px)] rounded-2xl border border-white/20 bg-slate-950/85 px-6 py-5 text-center shadow-2xl">
+                {voyagePhase === "testing" ? (
+                  <>
+                    <p className="text-2xl">🌊</p>
+                    <p className="mt-2 font-bold">Testing on the surf…</p>
+                    <div className="relative mt-4 h-16 overflow-hidden rounded-xl border border-white/10 bg-[#0b536f]">
+                      <div className="absolute bottom-2 left-0 h-8 w-full opacity-60">
+                        <div className="h-full w-full animate-pulse bg-[linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent)]" />
+                      </div>
+                      <div
+                        className={`absolute top-3 left-0 flex items-center gap-1 ${holds ? "raft-voyage-hold" : "raft-voyage-break"}`}
+                        style={{ width: "40%" }}
+                      >
+                        {placements.slice(0, 6).map((placement, index) => (
+                          <div
+                            key={placement.id}
+                            className="h-6 w-6 shrink-0"
+                            style={{
+                              transform: `rotate(${placement.rotation}deg)`,
+                              animationDelay: `${index * 0.08}s`,
+                            }}
+                          >
+                            <ShelterPiece kind={placement.itemId} className="h-full w-full" />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <p className="mt-2 text-xs text-slate-400">
+                      {holds
+                        ? "Frame is lashed — riding the swell."
+                        : "Weak frame — pieces may scatter."}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-2xl">✓</p>
+                    <p className="mt-2 font-bold">Raft submitted</p>
+                    <p className="mt-1 text-xs text-slate-400">
+                      {holds
+                        ? "It held together on the surf test."
+                        : "It broke apart on the surf test — reinforce the frame."}
+                    </p>
+                  </>
+                )}
               </div>
             </div>
           ) : null}
@@ -257,22 +389,77 @@ export function RaftWorkspace({
             >
               Remove piece
             </button>
+            <button
+              type="button"
+              disabled={!selectedPlacement || submitted}
+              onClick={() => moveLayer(1)}
+              className="rounded-lg border border-white/15 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 disabled:opacity-35"
+              title="Move selected piece one layer up"
+            >
+              ↑ Layer
+            </button>
+            <button
+              type="button"
+              disabled={!selectedPlacement || submitted}
+              onClick={() => moveLayer(-1)}
+              className="rounded-lg border border-white/15 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 disabled:opacity-35"
+              title="Move selected piece one layer down"
+            >
+              ↓ Layer
+            </button>
+            <button
+              type="button"
+              disabled={!selectedPlacement || submitted}
+              onClick={toFront}
+              className="rounded-lg border border-white/15 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 disabled:opacity-35"
+            >
+              To front
+            </button>
+            <button
+              type="button"
+              disabled={!selectedPlacement || submitted}
+              onClick={toBack}
+              className="rounded-lg border border-white/15 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 disabled:opacity-35"
+            >
+              To back
+            </button>
             {selectedPlacement ? (
               <span className="self-center text-[10px] text-slate-500">
-                Drag the piece or tap a new spot to move it.
+                Drag the piece or tap a new spot to move it. Layer: {selectedPlacement.z ?? 0}
               </span>
             ) : null}
           </div>
           <button
             type="button"
-            disabled={busy || submitted || placements.length === 0}
-            onClick={() => void onSubmit()}
+            disabled={busy || submitted || placements.length === 0 || voyagePhase === "testing"}
+            onClick={() => void handleSubmit()}
             className="rounded-xl bg-amber-200 px-5 py-3 text-sm font-extrabold text-[#33210b] hover:bg-amber-100 disabled:opacity-45"
           >
-            {busy ? "Submitting…" : "Submit raft"}
+            {voyagePhase === "testing"
+              ? "Testing…"
+              : busy
+                ? "Submitting…"
+                : "Submit raft"}
           </button>
         </div>
       </div>
+
+      <style>{`
+        .raft-voyage-hold {
+          animation: raft-voyage-hold 2.2s ease-in-out forwards;
+        }
+        .raft-voyage-break > div {
+          animation: raft-scatter 2.2s ease-out forwards;
+        }
+        @keyframes raft-voyage-hold {
+          0% { transform: translateX(0); }
+          100% { transform: translateX(260%); }
+        }
+        @keyframes raft-scatter {
+          0% { transform: translate(0, 0) rotate(var(--r, 0deg)); opacity: 1; }
+          100% { transform: translate(var(--dx, 40px), var(--dy, -30px)) rotate(var(--r2, 180deg)); opacity: 0.35; }
+        }
+      `}</style>
     </div>
   );
 }
