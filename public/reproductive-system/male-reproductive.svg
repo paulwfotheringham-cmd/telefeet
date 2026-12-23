@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 700" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="40" y1="20" x2="460" y2="680" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#123340"/>
+      <stop offset="1" stop-color="#081C26"/>
+    </linearGradient>
+    <linearGradient id="silhouette" x1="100" y1="40" x2="410" y2="670" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F3D9C8" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#D9A69A" stop-opacity=".05"/>
+    </linearGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#C5E5E4" fill-opacity=".12"/>
+    </pattern>
+  </defs>
+
+  <rect width="500" height="700" fill="url(#bg)"/>
+  <rect width="500" height="700" fill="url(#dots)"/>
+  <path d="M250 18v664M20 350h460" stroke="#C9E6E0" stroke-opacity=".07" stroke-width="2" stroke-dasharray="6 11"/>
+
+  <!-- Soft pelvic silhouette gives context without labels. -->
+  <path d="M158 70C120 105 112 190 118 270C100 350 88 430 98 512C106 594 150 654 208 670C240 678 292 678 326 664C386 640 414 570 408 494C402 420 386 346 382 270C388 190 380 105 342 70C300 34 200 34 158 70Z" fill="url(#silhouette)" stroke="#EBC3B5" stroke-opacity=".22" stroke-width="3"/>
+
+  <!-- Scrotum sac -->
+  <path d="M152 468C120 483 106 528 118 570C130 612 166 628 198 628C232 628 268 610 280 570C292 528 276 486 242 468C225 482 165 482 152 468Z" fill="#6B3F45" fill-opacity=".55" stroke="#EDB7A8" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M200 566C205 585 205 607 200 623" stroke="#F0BFB0" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Vas deferens looping from the epididymis toward the seminal vesicle -->
+  <path d="M148 492C118 455 102 390 102 315C102 230 118 150 160 118C188 98 210 112 204 140C200 158 194 172 188 185" stroke="#FFE1AF" stroke-width="11" stroke-linecap="round"/>
+  <path d="M148 492C118 455 102 390 102 315C102 230 118 150 160 118C188 98 210 112 204 140C200 158 194 172 188 185" stroke="#E5B26E" stroke-width="6.5" stroke-linecap="round"/>
+  <path d="M148 492C118 455 102 390 102 315C102 230 118 150 160 118C188 98 210 112 204 140C200 158 194 172 188 185" stroke="#FFD58C" stroke-opacity=".55" stroke-width="2" stroke-dasharray="3 10" stroke-linecap="round"/>
+
+  <!-- Seminal vesicle (lobulated gland behind the bladder) -->
+  <g fill="#E8BD7A" stroke="#FFE3B5" stroke-width="3.5" stroke-linejoin="round">
+    <path d="M160 196C154 182 166 166 181 172C188 161 205 163 207 178C220 185 217 204 203 208C200 223 183 227 175 215C163 218 152 208 160 196Z"/>
+    <path d="M171 191C181 183 194 186 196 196M176 206C186 204 195 205 201 200" stroke="#FFF0D0" stroke-opacity=".65" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Bladder with short ureter stubs -->
+  <path d="M225 110C214 96 204 92 196 90M285 110C296 96 306 92 314 90" stroke="#D8F1FA" stroke-width="9" stroke-linecap="round"/>
+  <path d="M255 108C285 108 305 128 303 154C302 178 282 194 255 194C228 194 208 178 207 154C205 128 225 108 255 108Z" fill="#6FB7D6" stroke="#D8F1FA" stroke-width="4"/>
+  <path d="M226 139C231 126 244 120 256 121" stroke="#E9F8FC" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Epididymis and testis -->
+  <path d="M152 512C150 495 166 486 186 485C210 484 232 495 240 514" stroke="#FFE1AF" stroke-width="13" stroke-linecap="round"/>
+  <path d="M152 512C150 495 166 486 186 485C210 484 232 495 240 514" stroke="#E8B867" stroke-width="8" stroke-linecap="round"/>
+  <path d="M165 500C175 492 190 490 203 493M172 511C182 505 192 503 202 504" stroke="#FFF0C9" stroke-opacity=".7" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="195" cy="535" rx="48" ry="32" transform="rotate(-25 195 535)" fill="#E99FAD" stroke="#FFD6DC" stroke-width="4"/>
+  <path d="M170 531C181 520 202 516 220 522M176 544C188 535 205 532 219 536" stroke="#FFD6DC" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Prostate -->
+  <path d="M250 198C278 198 298 214 296 238C294 262 274 280 250 280C226 280 206 262 204 238C202 214 222 198 250 198Z" fill="#C98B9C" stroke="#F6D8DF" stroke-width="4"/>
+  <path d="M222 226C228 216 240 212 252 213" stroke="#F9DFE6" stroke-opacity=".65" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Urethra running from the bladder through the prostate toward the penis -->
+  <path d="M255 180C250 240 288 300 308 384" stroke="#5A3445" stroke-opacity=".65" stroke-width="13" stroke-linecap="round"/>
+  <path d="M255 180C250 240 288 300 308 384" stroke="#F5D577" stroke-width="8" stroke-linecap="round"/>
+  <path d="M255 180C250 240 288 300 308 384" stroke="#FFF2BF" stroke-opacity=".7" stroke-width="2.5" stroke-dasharray="4 9" stroke-linecap="round"/>
+
+  <!-- Cowper's (bulbourethral) glands -->
+  <g fill="#9FC7B6" stroke="#DDF3E9" stroke-width="3">
+    <circle cx="236" cy="302" r="11"/>
+    <circle cx="264" cy="326" r="10"/>
+  </g>
+
+  <!-- Penis: shaft, erectile tissues, urethra, glans and foreskin -->
+  <g transform="translate(315 365) rotate(50)">
+    <rect x="-18" y="-36" width="168" height="72" rx="34" fill="#7C3E52" fill-opacity=".6" stroke="#FFD7D0" stroke-width="4"/>
+    <rect x="-6" y="-29" width="150" height="26" rx="13" fill="#B86586" stroke="#F2B6CA" stroke-width="2.5"/>
+    <path d="M12 -21H118" stroke="#F2B6CA" stroke-opacity=".5" stroke-width="2.5" stroke-linecap="round"/>
+    <rect x="-6" y="3" width="150" height="26" rx="13" fill="#D9869F" stroke="#FFD0DA" stroke-width="2.5"/>
+    <path d="M0 17H142" stroke="#5A3445" stroke-opacity=".65" stroke-width="10" stroke-linecap="round"/>
+    <path d="M0 17H142" stroke="#F5D577" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="156" cy="0" rx="36" ry="36" fill="#D77C92" stroke="#FFD7D0" stroke-width="4"/>
+    <path d="M130 -33C120 -12 120 12 130 33" stroke="#FFD7D0" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"/>
+    <path d="M146 -17C154 -12 160 -6 163 2" stroke="#FFE3E6" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>
+    <path d="M126 -37C112 -20 112 20 126 37" stroke="#F3C7BA" stroke-width="10" stroke-linecap="round"/>
+    <path d="M126 -37C112 -20 112 20 126 37" stroke="#FFE2D9" stroke-opacity=".65" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <g fill="#B5E5E1" fill-opacity=".55">
+    <circle cx="24" cy="24" r="3"/><circle cx="476" cy="24" r="3"/>
+    <circle cx="24" cy="676" r="3"/><circle cx="476" cy="676" r="3"/>
+  </g>
+</svg>

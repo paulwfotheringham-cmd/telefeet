@@ -41,6 +41,9 @@ import { HoldemStage } from "@/components/funquiz/holdem-stage";
 import { MillionaireStage } from "@/components/funquiz/millionaire-stage";
 import { FunQuizScorecardGraph } from "@/components/funquiz/scorecard-graph";
 import { ShareRoomCode } from "@/components/funquiz/share-room-code";
+import { BuildAShelterClient } from "@/components/build-a-shelter/build-a-shelter-client";
+import { PositionBodyPartsClient } from "@/components/position-body-parts/position-body-parts-client";
+import { ReproductiveSystemClient } from "@/components/reproductive-system/reproductive-system-client";
 import {
   GAME_MODE_PLAY_TOGETHER,
   GAME_MODE_SINGLE,
@@ -177,6 +180,9 @@ const QUIZ_HOME: { id: QuizCategoryId; title: string; image: string }[] = [
 
 const GAME_TILES: FunQuizTile[] = [
   { id: "millionaire", title: "Who wants to be a Millionaire", image: "/funquiz/covers/cover-millionaire.jpg" },
+  { id: "build-a-shelter", title: "Castaway Builder", href: "/funquiz?game=castaway-builder", image: "/funquiz/covers/cover-castaway-beach.jpg" },
+  { id: "position-body-parts", title: "Position the Body Parts / Organs", href: "/funquiz?game=position-body-parts", image: "/funquiz/covers/cover-medical.jpg" },
+  { id: "reproductive-system", title: "Reproductive Systems", href: "/funquiz?game=reproductive-system", image: "/funquiz/covers/cover-separate.jpg" },
   { id: "blackjack", title: "Blackjack", href: "/blackjack", image: "/funquiz/covers/cover-blackjack.jpg" },
   { id: "holdem", title: "Texas Hold-em", image: "/funquiz/covers/cover-holdem.jpg" },
   { id: "catchphrase", title: "Catchphrase", image: "/funquiz/covers/cover-catchphrase.jpg" },
@@ -298,7 +304,7 @@ function PlayerNameInput({
   );
 }
 
-export function FunQuizClient() {
+export function FunQuizClient({ gameQuery }: { gameQuery?: string }) {
   const [screen, setScreen] = useState<Screen>("home");
   const [playerId, setPlayerId] = useState(readPlayerId);
   const [name, setName] = useState("");
@@ -733,6 +739,16 @@ export function FunQuizClient() {
     setBoardStep("difficulty");
     setError(null);
   };
+
+  if (gameQuery === "castaway-builder") {
+    return <BuildAShelterClient />;
+  }
+  if (gameQuery === "position-body-parts") {
+    return <PositionBodyPartsClient />;
+  }
+  if (gameQuery === "reproductive-system") {
+    return <ReproductiveSystemClient />;
+  }
 
   if (screen === "home") {
     const difficultyTitle = QUIZ_DIFFICULTIES.find((item) => item.id === selectedDifficulty)?.title;

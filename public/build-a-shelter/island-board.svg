@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 960" fill="none">
+  <defs>
+    <linearGradient id="ocean" x1="120" y1="50" x2="1470" y2="920" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#57C9D0"/>
+      <stop offset=".48" stop-color="#168EA7"/>
+      <stop offset="1" stop-color="#0B536F"/>
+    </linearGradient>
+    <linearGradient id="lagoon" x1="750" y1="130" x2="880" y2="790" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A2E3D7"/>
+      <stop offset=".56" stop-color="#5BB8A9"/>
+      <stop offset="1" stop-color="#318E83"/>
+    </linearGradient>
+    <linearGradient id="sand" x1="494" y1="226" x2="1085" y2="818" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F6D99A"/>
+      <stop offset=".5" stop-color="#EFC77A"/>
+      <stop offset="1" stop-color="#DFAE5E"/>
+    </linearGradient>
+    <linearGradient id="wetSand" x1="425" y1="733" x2="1080" y2="808" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#DCA865"/>
+      <stop offset=".5" stop-color="#BD8E56"/>
+      <stop offset="1" stop-color="#E7BE78"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="160" y1="86" x2="379" y2="360" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#418C56"/>
+      <stop offset="1" stop-color="#1D563F"/>
+    </linearGradient>
+    <linearGradient id="leafLight" x1="1250" y1="91" x2="1480" y2="355" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#78AB55"/>
+      <stop offset="1" stop-color="#285D43"/>
+    </linearGradient>
+    <linearGradient id="palmTrunk" x1="269" y1="130" x2="354" y2="410" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B8864D"/>
+      <stop offset=".5" stop-color="#87603A"/>
+      <stop offset="1" stop-color="#604A33"/>
+    </linearGradient>
+    <filter id="softShadow" x="331" y="146" width="968" height="754" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="25"/>
+    </filter>
+    <filter id="objectShadow" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#273F35" flood-opacity=".28"/>
+    </filter>
+    <pattern id="sandGrain" width="92" height="74" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="12" r="2" fill="#9E7743" fill-opacity=".19"/>
+      <circle cx="48" cy="23" r="1.6" fill="#FFF2C8" fill-opacity=".42"/>
+      <circle cx="76" cy="57" r="2" fill="#A87D42" fill-opacity=".16"/>
+      <circle cx="26" cy="62" r="1.2" fill="#FFF6D8" fill-opacity=".54"/>
+      <path d="M56 3l5 2M4 42l6-1" stroke="#B4874D" stroke-opacity=".14" stroke-width="2" stroke-linecap="round"/>
+    </pattern>
+    <clipPath id="islandClip">
+      <path d="M373 237C484 131 620 149 746 178C896 213 1023 168 1157 238C1297 311 1330 463 1269 590C1212 707 1091 831 915 832C737 834 665 780 532 803C380 829 268 745 257 622C245 490 274 329 373 237Z"/>
+    </clipPath>
+  </defs>
+  <rect width="1600" height="960" rx="28" fill="url(#ocean)"/>
+
+  <!-- Sunlit open water -->
+  <path d="M0 128C164 85 225 160 382 127C527 97 623 62 761 94C901 128 977 82 1102 100C1289 127 1410 189 1600 143V0H0V128Z" fill="#B5E5D6" fill-opacity=".16"/>
+  <path d="M0 180C177 144 233 215 396 184C546 155 619 127 767 152C896 175 1030 151 1157 166C1339 188 1466 231 1600 197" stroke="#D3F2E8" stroke-opacity=".28" stroke-width="3"/>
+  <path d="M0 226C158 196 257 255 395 231C540 206 632 185 767 204C903 225 1016 202 1159 214C1333 230 1463 278 1600 245" stroke="#D3F2E8" stroke-opacity=".2" stroke-width="2"/>
+  <path d="M0 752C176 717 267 781 402 748C555 711 614 709 763 736C916 764 1049 719 1181 742C1340 770 1472 808 1600 775V960H0V752Z" fill="#0B4961" fill-opacity=".26"/>
+  <path d="M0 725C171 690 263 754 402 720C553 684 616 680 763 708C917 737 1050 692 1182 714C1341 742 1475 779 1600 748" stroke="#D6F1DF" stroke-opacity=".2" stroke-width="3"/>
+
+  <!-- Beach shadows -->
+  <ellipse cx="817" cy="551" rx="470" ry="326" fill="#163F38" fill-opacity=".22" filter="url(#softShadow)"/>
+  <g clip-path="url(#islandClip)">
+    <path d="M373 237C484 131 620 149 746 178C896 213 1023 168 1157 238C1297 311 1330 463 1269 590C1212 707 1091 831 915 832C737 834 665 780 532 803C380 829 268 745 257 622C245 490 274 329 373 237Z" fill="url(#sand)"/>
+    <path d="M373 237C484 131 620 149 746 178C896 213 1023 168 1157 238C1297 311 1330 463 1269 590C1212 707 1091 831 915 832C737 834 665 780 532 803C380 829 268 745 257 622C245 490 274 329 373 237Z" fill="url(#sandGrain)" opacity=".8"/>
+    <path d="M255 685C413 643 483 680 590 671C700 660 770 622 907 657C1027 687 1115 649 1293 592L1280 880H240L255 685Z" fill="url(#wetSand)" opacity=".58"/>
+    <path d="M284 675C425 633 500 672 606 661C720 650 784 616 909 649C1035 681 1133 638 1280 596" stroke="#FFF1C4" stroke-opacity=".6" stroke-width="9"/>
+    <path d="M324 715C468 687 539 711 637 699M1008 703C1098 705 1169 675 1238 648M455 572C528 548 588 552 641 566M962 460C1040 446 1106 463 1168 489" stroke="#FFF5D4" stroke-opacity=".48" stroke-width="5" stroke-linecap="round"/>
+    <path d="M362 433C401 390 443 373 486 371M1110 555C1150 538 1188 505 1210 468M677 760C731 748 791 747 840 761" stroke="#B58A52" stroke-opacity=".22" stroke-width="6" stroke-linecap="round"/>
+
+    <!-- A few natural shoreline rocks -->
+    <g fill="#64776D" filter="url(#objectShadow)">
+      <path d="M347 595C352 574 373 563 392 572C410 580 414 603 402 616C389 630 359 622 347 595Z"/>
+      <path d="M1180 574C1187 553 1210 550 1222 564C1234 578 1225 598 1207 602C1190 606 1177 593 1180 574Z"/>
+      <path d="M1080 727C1089 711 1110 710 1121 724C1129 738 1117 753 1100 753C1084 753 1075 741 1080 727Z"/>
+      <path d="M482 733C490 714 515 713 526 728C535 744 518 759 502 756C487 754 477 745 482 733Z"/>
+    </g>
+    <g stroke="#CAD0B0" stroke-opacity=".6" stroke-width="3">
+      <path d="M361 588l16-9M1192 570l18-6M1090 729l18-8M492 731l19-9"/>
+    </g>
+
+    <!-- Palm shadow on sand -->
+    <path d="M503 312C605 304 675 345 735 392C773 422 817 428 851 421C782 475 704 465 649 430C593 394 549 357 484 353L503 312Z" fill="#475F3D" fill-opacity=".16"/>
+  </g>
+
+  <!-- Palm tree -->
+  <g filter="url(#objectShadow)">
+    <path d="M305 120C322 187 337 242 342 302C345 339 338 372 326 404" stroke="url(#palmTrunk)" stroke-width="33" stroke-linecap="round"/>
+    <path d="M315 166l20-8M323 209l20-8M330 252l19-6M333 295l16-3M330 338l13 1" stroke="#D5AD70" stroke-opacity=".58" stroke-width="4" stroke-linecap="round"/>
+    <path d="M329 129C284 95 234 76 189 79C225 113 261 137 329 143C275 133 224 139 179 166C232 179 278 171 333 150C287 167 250 198 224 236C275 229 315 197 339 157C324 204 330 244 354 280C377 231 369 184 347 144C375 182 417 205 464 211C438 171 393 142 349 134C402 140 448 127 483 99C435 89 381 101 342 128C376 92 390 53 382 14C342 41 326 83 329 129Z" fill="url(#leaf)"/>
+    <path d="M334 137C272 108 225 93 193 82M337 143C266 143 220 151 183 166M341 146C290 178 253 206 226 234M346 144C340 198 343 240 354 277M349 140C386 173 422 194 459 207M343 134C399 125 445 112 479 99M335 132C344 77 363 40 379 17" stroke="#A7CB76" stroke-opacity=".65" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M332 135C293 124 259 122 225 127M338 143C298 152 269 170 245 190M345 145C370 175 384 204 389 232M347 135C391 149 418 168 438 185M333 133C333 91 344 59 361 36" stroke="#B7D987" stroke-opacity=".4" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Distant palm and broad-leaf plants -->
+  <g opacity=".95">
+    <path d="M1274 278C1295 337 1300 382 1291 424" stroke="#866340" stroke-width="23" stroke-linecap="round"/>
+    <path d="M1290 286C1255 255 1220 242 1180 244C1205 276 1234 294 1292 298C1246 293 1208 309 1175 338C1221 347 1258 333 1297 308C1272 344 1268 379 1281 414C1308 375 1310 337 1303 304C1322 342 1354 362 1393 371C1375 336 1342 311 1308 299C1349 304 1382 289 1406 264C1364 255 1324 268 1297 289C1321 260 1326 226 1313 197C1288 222 1281 254 1290 286Z" fill="url(#leafLight)"/>
+    <path d="M1296 297l-109-50M1298 303l-119 34M1300 302l-17 108M1305 298l84 70M1293 293l19-91" stroke="#C1D882" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g fill="#347A4F" opacity=".92">
+    <path d="M86 470C156 436 222 441 276 480C221 487 159 484 86 470Z"/>
+    <path d="M62 517C132 478 200 483 257 523C197 533 131 530 62 517Z"/>
+    <path d="M1320 449C1392 422 1464 439 1519 484C1450 480 1385 466 1320 449Z"/>
+    <path d="M1317 506C1390 478 1466 495 1517 542C1443 535 1382 519 1317 506Z"/>
+  </g>
+
+  <!-- Build-zone hint -->
+  <rect x="483" y="281" width="640" height="445" rx="34" fill="#FFF8D9" fill-opacity=".045" stroke="#FFF9DF" stroke-opacity=".18" stroke-width="3" stroke-dasharray="14 14"/>
+  <path d="M508 306h28M508 306v28M1098 306h-28M1098 306v28M508 701h28M508 701v-28M1098 701h-28M1098 701v-28" stroke="#FFF2C2" stroke-opacity=".25" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Beach details -->
+  <g fill="#9B7648" fill-opacity=".35">
+    <circle cx="573" cy="481" r="3"/><circle cx="611" cy="514" r="2.5"/><circle cx="1043" cy="551" r="3"/>
+    <circle cx="990" cy="602" r="2"/><circle cx="726" cy="626" r="2.5"/><circle cx="845" cy="345" r="2"/>
+    <circle cx="698" cy="381" r="2.2"/><circle cx="919" cy="690" r="3"/><circle cx="560" cy="622" r="2"/>
+  </g>
+  <path d="M556 565c9-6 15-6 21 0M567 581c9-6 15-6 21 0M965 385c9-6 15-6 21 0M978 401c9-6 15-6 21 0" stroke="#FFF8E3" stroke-opacity=".48" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -1,5 +1,8 @@
 export const ROOM_DIRECTORIES = [
   { id: "funquiz", path: "/funquiz", nameKey: "funquiz-player-name" },
+  { id: "build-a-shelter", path: "/funquiz?game=castaway-builder", nameKey: "build-a-shelter-player-name" },
+  { id: "position-body-parts", path: "/funquiz?game=position-body-parts", nameKey: "position-body-parts-player-name" },
+  { id: "reproductive-system", path: "/funquiz?game=reproductive-system", nameKey: "reproductive-system-player-name" },
   { id: "movie", path: "/name-that-movie", nameKey: "name-that-movie-player-name" },
   { id: "star", path: "/name-that-star", nameKey: "name-that-star-player-name" },
   { id: "tune", path: "/name-that-tune", nameKey: "name-that-tune-player-name" },
@@ -33,6 +36,8 @@ export async function openRoomByCode(code: string, name: string, currentPath: st
   if (!body.path || body.path === currentPath) return false;
   const trimmed = name.trim();
   if (trimmed && body.nameKey) localStorage.setItem(body.nameKey, trimmed);
-  window.location.assign(`${body.path}?join=${encodeURIComponent(code)}`);
+  const destination = new URL(body.path, window.location.origin);
+  destination.searchParams.set("join", code);
+  window.location.assign(destination.toString());
   return true;
 }

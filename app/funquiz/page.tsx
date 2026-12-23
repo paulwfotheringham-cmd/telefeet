@@ -7,10 +7,14 @@ export const metadata: Metadata = {
     "Two-player multiplayer general knowledge quiz with room codes — science, geography, history, and more.",
 };
 
-export default function FunQuizPage() {
+export default function FunQuizPage({
+  searchParams,
+}: {
+  searchParams?: { game?: string };
+}) {
   return (
     <div className="min-h-[100dvh] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950 via-slate-950 to-black">
-      <FunQuizClient />
+      <FunQuizClient gameQuery={searchParams?.game} />
     </div>
   );
 }

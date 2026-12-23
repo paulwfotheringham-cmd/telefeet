@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 1000" fill="none">
+  <defs>
+    <linearGradient id="skin" x1="520" y1="40" x2="160" y2="940" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F3DED0"/>
+      <stop offset=".5" stop-color="#D9B2A0"/>
+      <stop offset="1" stop-color="#B1827C"/>
+    </linearGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#C5E5E4" fill-opacity=".09"/>
+    </pattern>
+    <filter id="shadow" x="80" y="560" width="540" height="440" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+  </defs>
+  <rect width="700" height="1000" rx="34" fill="#0B2732"/>
+  <rect width="700" height="1000" rx="34" fill="url(#grid)"/>
+  <path d="M350 20v960M30 500h640" stroke="#C9E6E0" stroke-opacity=".07" stroke-width="2" stroke-dasharray="7 12"/>
+  <ellipse cx="350" cy="948" rx="176" ry="22" fill="#000" fill-opacity=".25" filter="url(#shadow)"/>
+
+  <!-- Neutral back-view body silhouette for play. No organs or bones are drawn, so answer locations stay hidden. -->
+  <g fill="url(#skin)" stroke="#835F65" stroke-opacity=".78" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="291" cy="104" rx="11" ry="20"/>
+    <ellipse cx="409" cy="104" rx="11" ry="20"/>
+    <path d="M250 530C244 582 250 630 258 672C264 708 272 740 276 772C276 806 278 840 284 872C286 886 286 898 286 910C268 914 250 926 242 938C234 946 238 956 252 956L336 956C350 956 354 946 346 934C338 922 324 914 322 906C324 886 326 860 330 838C334 812 338 790 340 770C342 742 342 712 340 682C338 654 340 628 348 606C350 601 350 598 350 594C350 598 350 601 352 606C360 628 362 654 360 682C358 712 358 742 360 770C362 790 366 812 370 838C374 860 376 886 378 906C376 914 362 922 354 934C346 946 350 956 364 956L448 956C462 956 466 946 458 938C450 926 432 914 414 910C414 898 414 886 416 872C422 840 424 806 424 772C428 740 436 708 442 672C450 630 456 582 450 530Z"/>
+    <path d="M268 220C240 226 222 254 214 292C204 340 196 384 188 418C180 458 174 504 170 540C160 558 148 580 148 602C148 624 158 638 174 640L206 640C222 642 236 628 234 606C234 588 230 572 224 558C218 548 212 542 210 540C212 506 216 468 222 428C232 386 248 348 260 310C266 288 272 258 274 242C276 230 274 222 268 220Z"/>
+    <path d="M432 220C460 226 478 254 486 292C496 340 504 384 512 418C520 458 526 504 530 540C540 558 552 580 552 602C552 624 542 638 526 640L494 640C478 642 464 628 466 606C466 588 470 572 476 558C482 548 488 542 490 540C488 506 484 468 478 428C468 386 452 348 440 310C434 288 428 258 426 242C424 230 426 222 432 220Z"/>
+    <path d="M326 152L326 204C298 208 268 214 246 228C236 238 238 264 246 292C256 340 268 396 272 450C262 482 254 520 254 550C254 578 270 596 302 598C326 599 340 592 350 586C360 592 374 599 398 598C430 596 446 578 446 550C446 520 438 482 428 450C432 396 444 340 454 292C462 264 464 238 454 228C432 214 402 208 374 204L374 152Z"/>
+    <path d="M350 30C390 30 414 60 414 100C414 144 392 172 350 172C308 172 286 144 286 100C286 60 310 30 350 30Z"/>
+  </g>
+
+  <!-- Soft rear-view surface shading only; no bone or organ outlines. -->
+  <g fill="none" stroke="#9E716C" stroke-opacity=".28" stroke-width="5" stroke-linecap="round">
+    <path d="M322 76c6 8 14 12 28 12s22-4 28-12" stroke-opacity=".18"/>
+    <path d="M296 266c14 18 30 28 54 28s40-10 54-28" stroke-opacity=".2"/>
+    <path d="M300 462c14 10 30 15 50 15s36-5 50-15" stroke-opacity=".16"/>
+    <path d="M318 612c5 10 14 15 32 15s27-5 32-15" stroke-opacity=".18"/>
+    <path d="M296 768c8 5 20 5 28 0M378 768c8 5 20 5 28 0" stroke-opacity=".34" stroke-width="3"/>
+  </g>
+
+  <g fill="#B5E5E1" fill-opacity=".55">
+    <circle cx="350" cy="22" r="3"/><circle cx="350" cy="978" r="3"/>
+    <circle cx="32" cy="500" r="3"/><circle cx="668" cy="500" r="3"/>
+  </g>
+</svg>

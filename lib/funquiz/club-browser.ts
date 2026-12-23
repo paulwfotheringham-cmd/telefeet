@@ -2,6 +2,8 @@ export const CLUB_TOKEN_KEY = "funquiz-account-token";
 
 export const CLUB_PLAYER_KEYS = [
   "funquiz",
+  "build-a-shelter",
+  "position-body-parts",
   "name-that-movie",
   "name-that-star",
   "name-that-tune",

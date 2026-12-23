@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 960" fill="none">
+  <defs>
+    <linearGradient id="water" x1="140" y1="80" x2="1398" y2="890" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#75D5D4"/>
+      <stop offset=".45" stop-color="#31A9B6"/>
+      <stop offset="1" stop-color="#0C5B79"/>
+    </linearGradient>
+    <linearGradient id="shore" x1="472" y1="713" x2="1101" y2="978" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F5D99A"/>
+      <stop offset="1" stop-color="#C58D54"/>
+    </linearGradient>
+    <linearGradient id="farIsland" x1="194" y1="202" x2="1410" y2="513" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#397F57"/>
+      <stop offset="1" stop-color="#1D5947"/>
+    </linearGradient>
+    <filter id="soft" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="960" rx="28" fill="url(#water)"/>
+  <path d="M0 164C166 132 254 192 412 161C572 130 665 124 812 155C961 187 1061 144 1210 159C1376 176 1485 207 1600 182" stroke="#E5F8E8" stroke-opacity=".3" stroke-width="4"/>
+  <path d="M0 244C176 207 262 271 422 239C568 209 681 201 815 231C965 264 1088 217 1229 236C1390 258 1483 291 1600 267" stroke="#D3F2E8" stroke-opacity=".21" stroke-width="3"/>
+  <path d="M0 340C174 307 294 365 449 330C602 296 687 301 825 329C972 358 1116 313 1261 337C1399 359 1519 392 1600 376" stroke="#B6E9E0" stroke-opacity=".18" stroke-width="3"/>
+  <path d="M0 790C169 746 310 783 461 755C608 728 711 749 864 777C1014 804 1144 762 1307 779C1420 790 1517 815 1600 803V960H0V790Z" fill="#064B68" fill-opacity=".29"/>
+
+  <!-- Distant green shore -->
+  <path d="M0 165C146 133 244 141 360 170C468 198 527 174 644 149C775 121 867 133 970 168C1089 209 1186 184 1296 150C1417 113 1500 122 1600 148V0H0V165Z" fill="url(#farIsland)"/>
+  <path d="M0 166C146 134 244 142 360 171C468 199 527 175 644 150C775 122 867 134 970 169C1089 210 1186 185 1296 151C1417 114 1500 123 1600 149" stroke="#D8EDB0" stroke-opacity=".32" stroke-width="9"/>
+  <g fill="#72A861" opacity=".66">
+    <path d="M89 118c26-77 90-103 145-66 37-54 106-51 136 6 54-41 110-18 126 36-79 9-149 23-215 52-67-19-127-28-192-28Z"/>
+    <path d="M1050 113c34-60 93-72 137-32 37-51 98-46 127 4 48-31 99-17 121 27-77 5-147 24-213 48-60-20-116-35-172-47Z"/>
+  </g>
+  <!-- Distant palms -->
+  <g stroke="#795A3A" stroke-linecap="round">
+    <path d="M280 153c-6-44-13-77-26-105" stroke-width="11"/>
+    <path d="M254 51c-34-25-61-32-89-26 22 25 52 36 88 34-32 1-56 13-75 34 31 1 57-10 78-31-12 25-11 48 0 70 17-28 17-50 7-72 23 23 47 31 74 28-17-22-43-35-69-38 28-3 49-15 64-35-29-2-54 11-71 36 9-28 6-48-7-68" fill="#438256" stroke-width="2"/>
+    <path d="M1351 149c-1-45 3-76 17-110" stroke-width="10"/>
+    <path d="M1368 45c31-28 58-38 87-34-19 27-48 41-84 42 32-2 57 8 78 28-30 4-57-5-80-24 15 24 16 47 7 70-20-26-22-48-14-71-21 25-44 35-71 35 15-24 39-39 66-44-28 0-50-10-67-28 29-5 55 6 74 29-12-27-12-47 0-68" fill="#57965D" stroke-width="2"/>
+  </g>
+
+  <!-- Sandy launch strip -->
+  <path d="M0 856C188 810 347 820 499 788C659 754 728 767 866 817C1012 869 1161 829 1305 800C1420 777 1517 786 1600 815V960H0V856Z" fill="url(#shore)"/>
+  <path d="M0 851C190 805 349 815 501 783C660 749 729 762 869 812C1015 864 1164 824 1307 795C1421 772 1518 781 1600 810" stroke="#FFF1C7" stroke-opacity=".8" stroke-width="12"/>
+  <path d="M0 880C192 839 339 844 502 815M1065 860C1220 851 1386 796 1537 807" stroke="#B98D56" stroke-opacity=".24" stroke-width="5" stroke-linecap="round"/>
+  <!-- Light shimmer -->
+  <g stroke="#E2F8E8" stroke-opacity=".58" stroke-width="5" stroke-linecap="round">
+    <path d="M425 422h86M503 445h45M1017 474h100M1136 503h57M255 564h70M718 528h52M1315 590h100"/>
+    <path d="M580 687h62M960 649h80M1190 706h48"/>
+  </g>
+  <!-- Build-water zone -->
+  <rect x="414" y="283" width="782" height="426" rx="42" fill="#D9F7EE" fill-opacity=".05" stroke="#E1FAF0" stroke-opacity=".34" stroke-width="4" stroke-dasharray="16 14"/>
+  <path d="M442 314h32m-32 0v32m726-32h-32m32 0v32M442 678h32m-32 0v-32m726 32h-32m32 0v-32" stroke="#E1FAF0" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/>
+  <!-- Floating marker buoy -->
+  <g filter="url(#soft)" opacity=".23">
+    <ellipse cx="1234" cy="635" rx="52" ry="15" fill="#042F4A"/>
+  </g>
+  <path d="m1222 610 14-29 17 29-7 31h-18l-6-31Z" fill="#F39B61" stroke="#9A513B" stroke-width="4"/>
+  <path d="M1227 609h24" stroke="#FFE6AE" stroke-width="5"/>
+</svg>

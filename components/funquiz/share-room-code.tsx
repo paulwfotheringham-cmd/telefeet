@@ -54,8 +54,10 @@ export function ShareRoomCode({
             type="button"
             className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-slate-200"
             onClick={() => {
-              const url = `${window.location.origin}${joinPath}?join=${code}`;
-              void navigator.clipboard?.writeText(url).then(() => flash("link"));
+              const url = new URL(joinPath, window.location.origin);
+              url.searchParams.set("join", code);
+              if (!navigator.clipboard) return;
+              void navigator.clipboard.writeText(url.toString()).then(() => flash("link"));
             }}
           >
             {copied === "link" ? "Link copied" : "Copy link"}

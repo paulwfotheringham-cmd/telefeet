@@ -131,6 +131,9 @@ function publicAccount(account: ClubAccount) {
 }
 
 function gameLabel(path: string) {
+  if (path.startsWith("/funquiz") && path.includes("game=position-body-parts")) return "Position the Body Parts";
+  if (path.startsWith("/funquiz") && path.includes("game=castaway-builder")) return "Castaway Builder";
+  if (path.startsWith("/build-a-shelter")) return "Castaway Builder";
   if (path.startsWith("/funquiz")) return "Fun Quiz";
   if (path.startsWith("/name-that-movie")) return "Name That Movie";
   if (path.startsWith("/name-that-tune")) return "Name That Tune";
@@ -490,6 +493,8 @@ export async function clubHome(token: string) {
 }
 
 const GAME_ORDER = [
+  "Castaway Builder",
+  "Position the Body Parts",
   "Fun Quiz",
   "Name That Movie",
   "Name That Tune",
@@ -514,6 +519,9 @@ function gameRank(title: string) {
 }
 
 const SCOREBOARD_GAMES: { title: string; short: string }[] = [
+  { title: "Castaway Builder · Shelter", short: "Shelter" },
+  { title: "Castaway Builder · Raft", short: "Raft" },
+  { title: "Position the Body Parts", short: "Body Parts" },
   { title: "Fun Quiz · Take turns", short: "Quiz · Turns" },
   { title: "Fun Quiz · Play together", short: "Quiz · Together" },
   { title: "Fun Quiz · Shared Millionaire", short: "Quiz · Millionaire" },

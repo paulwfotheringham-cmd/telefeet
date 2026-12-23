@@ -18,6 +18,9 @@ import { loadMovieRoom } from "@/lib/name-that-movie/store";
 import { loadMovieRoom as loadStarRoom } from "@/lib/name-that-star/store";
 import { loadShowRoom } from "@/lib/name-that-show/store";
 import { loadTuneRoom } from "@/lib/name-that-tune/store";
+import { loadShelterRoom } from "@/lib/build-a-shelter/store";
+import { loadBodyPartsRoom } from "@/lib/position-body-parts/store";
+import { loadReproductiveRoom } from "@/lib/reproductive-system/store";
 import { ROOM_DIRECTORIES } from "@/lib/room-directory";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +29,9 @@ type Params = { params: { code: string } };
 
 const LOADERS = {
   funquiz: loadRoom,
+  "build-a-shelter": loadShelterRoom,
+  "position-body-parts": loadBodyPartsRoom,
+  "reproductive-system": loadReproductiveRoom,
   movie: loadMovieRoom,
   star: loadStarRoom,
   tune: loadTuneRoom,

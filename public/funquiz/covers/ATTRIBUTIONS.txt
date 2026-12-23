@@ -1,0 +1,9 @@
+Castaway Builder tile photo
+
+“Serene Tropical Beach with Lush Greenery”
+https://commons.wikimedia.org/wiki/File:Serene_Tropical_Beach_with_Lush_Greenery.jpg
+Source: https://www.pexels.com/photo/serene-tropical-beach-with-lush-greenery-34473792/
+Dedicated under Creative Commons CC0 1.0:
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The tile displays the photo with an object-fit crop.
